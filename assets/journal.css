@@ -47,3 +47,6 @@
 
 /* Verified Scottsdale studio context, no fabricated regional offices. */
 .seo-studio-local{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(25px,7vw,110px);border-top:1px solid #cab9a6}.seo-studio-local h2{font:400 clamp(53px,6vw,97px)/.9 'Cormorant Garamond',serif;letter-spacing:-.04em;margin:18px 0}.seo-studio-local h2 em{color:#a78b6b}.seo-studio-local p{font-size:15px;line-height:1.8;color:#645a50}.seo-studio-links{display:flex;flex-wrap:wrap;gap:15px 22px;margin:25px 0}.seo-studio-links a{font-size:11px;text-transform:uppercase;letter-spacing:.08em}.seo-studio-faq{border-top:1px solid #d2c2b0;padding:14px 0}.seo-studio-faq summary{cursor:pointer;font-size:12px;font-weight:700}.seo-studio-faq p{font-size:13px}@media(max-width:850px){.seo-studio-local{grid-template-columns:1fr}}
+
+/* Journal media is stationary and keeps its reserved layout during decoding. */
+body.x-site .journal-entry-image img,body.x-site .journal-article-hero img{display:block;max-width:100%;object-fit:cover;opacity:1;visibility:visible}
