@@ -1,0 +1,11 @@
+/* Essential navigation visibility is inlined after the stylesheets on every route.
+   It must never depend on the icon font, JavaScript or a cached interface stylesheet. */
+@media (min-width:1200px) {
+  body.x-site #top .x-menu-toggle, body.x-site #top .x-mobile-inquiry { display:none!important; }
+  body.x-site #top #primary-nav { display:flex!important; }
+}
+@media (max-width:1199px) {
+  body.x-site #top .x-menu-toggle { display:flex!important; }
+  body.x-site #top #primary-nav:not(.is-open) { display:none!important; }
+  body.x-site #top #primary-nav.is-open { display:flex!important; }
+}
