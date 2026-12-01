@@ -46,7 +46,7 @@
     if(e.key!=='Tab')return;
     const dialog=$('.lightbox:not([hidden]),.x-video-overlay');
     if(!dialog)return;
-    const items=$('button:not([disabled]),a[href],iframe,[tabindex="0"]',dialog).filter(el=>el.getClientRects().length);
+    const items=$$('button:not([disabled]),a[href],iframe,[tabindex="0"]',dialog).filter(el=>el.getClientRects().length);
     if(!items.length)return;
     const first=items[0],last=items[items.length-1];
     if(e.shiftKey&&(document.activeElement===first||!dialog.contains(document.activeElement))){e.preventDefault();last.focus()}
@@ -67,7 +67,7 @@
     image?.addEventListener('touchcancel',()=>{touch=null},{passive:true});
   }
   // On-page service links get a selected state as their sections come into view.
-  const sectionLinks=$('.tll-service-index a[href^="#"]');
+  const sectionLinks=$$('.tll-service-index a[href^="#"]');
   if(sectionLinks.length&&'IntersectionObserver' in window){
     const setActive=id=>sectionLinks.forEach(a=>{if(a.hash==='#'+id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});
     sectionLinks.forEach(a=>a.addEventListener('click',()=>setActive(a.hash.slice(1))));
@@ -106,7 +106,8 @@
     return m[1];
   };
   const contextualIcon=(el,symbol)=>{
-    const a=el.closest('a'),label=el.textContent.trim().toLowerCase(),href=a?.getAttribute('href')||'';
+    const a=el.closest('a'),label=el.textContent.trim().toLowerCase(),raw=a?.getAttribute('href')||'';
+    const href=raw.startsWith('#')||/^(tel|mailto):/.test(raw)?raw:(raw.split(/[?#]/)[0].replace(/\/$/,'')+'/');
     if(el.matches('.x-project-open'))return 'images';
     if(el.matches('.x-project-meta>span'))return null;
     if(el.matches('.x-video-overlay__close'))return 'x-lg';
@@ -148,7 +149,6 @@
   const leading=(root,name)=>{if(!root||root.querySelector('.tll-icon'))return;root.prepend(icon(name),document.createTextNode(' '))};
   const replaceOnly=(root,name)=>{if(!root)return;root.replaceChildren(icon(name));root.classList.add('tll-icon-only')};
   const enhance=()=>{
-    document.documentElement.classList.add('tll-icons-ready');
     if(toggle){replaceOnly(toggle,toggle.getAttribute('aria-expanded')==='true'?'x-lg':'list');
       new MutationObserver(()=>{const i=$('.tll-icon',toggle);if(i)i.dataset.icon=toggle.getAttribute('aria-expanded')==='true'?'x-lg':'list'}).observe(toggle,{attributes:true,attributeFilter:['aria-expanded']})}
     $$('.x-nav>a:not(.x-nav-cta),.x-more-panel a').forEach(a=>{
@@ -156,9 +156,9 @@
     });
     leading($('.x-mobile-inquiry'),'chat-dots');
     $$('.x-footer-bottom a[href^="mailto:"],a[href^="tel:"]').forEach(a=>leading(a,a.href.startsWith('tel:')?'telephone':'envelope'));
-    $('.x-pill,.x-underlink,.x-nav-cta,.x-topline a,.x-project-open,.x-project-meta>span,.tll-service-index a,.x-footer-legal a,.x-pathway b,.x-service-chapter-copy a,.r8-home-nav a,.journal-entry b,.journal-entry span,.x-founder-film-link,.x-services-path-links b').forEach(contextualize);
+    $$('.x-pill,.x-underlink,.x-nav-cta,.x-topline a,.x-project-open,.x-project-meta>span,.tll-service-index a,.x-footer-legal a,.x-pathway b,.x-service-chapter-copy a,.r8-home-nav a,.journal-entry b,.journal-entry span,.x-founder-film-link,.x-services-path-links b').forEach(contextualize);
     // Remaining plain action links with a trailing arrow receive the same contextual treatment.
-    $('main a:not(.x-project-card):not(.journal-entry):not(.x-pathway):not(.x-pill):not(.x-underlink)').filter(a=>!a.querySelector('img,h1,h2,h3,p,article,section')&&/[↗→↓↑]\s*$/.test(a.textContent)).forEach(contextualize);
+    $$('main a:not(.x-project-card):not(.journal-entry):not(.x-pathway):not(.x-pill):not(.x-underlink)').filter(a=>!a.querySelector('img,h1,h2,h3,p,article,section')&&/[↗→↓↑]\s*$/.test(a.textContent)).forEach(contextualize);
     $$('[data-portfolio-search],[data-journal-search-input]').forEach(input=>{
       if(input.parentElement.classList.contains('tll-search-field'))return;
       const wrap=document.createElement('span');wrap.className='tll-search-field';input.before(wrap);wrap.append(icon('search'),input);
@@ -175,7 +175,7 @@
     $$('.lightbox-prev').forEach(el=>replaceOnly(el,'chevron-left'));
     $$('.lightbox-next').forEach(el=>replaceOnly(el,'chevron-right'));
     $$('[data-gallery-image]').forEach(b=>{const badge=document.createElement('span');badge.className='tll-gallery-icon';badge.setAttribute('aria-hidden','true');badge.append(icon('arrows-fullscreen'));b.append(badge)});
-    $('[data-copy-article-link]').forEach(b=>leading(b,'link-45deg'));
+    $$('[data-copy-article-link]').forEach(b=>leading(b,'link-45deg'));
     // Keep the current result count and a one-tap reset close to the search controls.
     const addFilterStatus=({rail,input,cards,all,unit,after})=>{
       if(!rail||!cards.length||!after)return;
@@ -194,8 +194,8 @@
       update();
     };
     const portfolioRail=$('.x-filter-rail'),journalRail=$('.journal-filters');
-    addFilterStatus({rail:portfolioRail,input:$('[data-portfolio-search]'),cards:$('.x-mosaic-cell[data-project-wrapper]'),all:$('[data-portfolio-filter="all"]'),unit:'project',after:portfolioRail});
-    addFilterStatus({rail:journalRail,input:$('[data-journal-search-input]'),cards:$('[data-journal-entry]'),all:$('[data-journal-category="All"]'),unit:'story',after:journalRail?.closest('.journal-tools')||journalRail});
+    addFilterStatus({rail:portfolioRail,input:$('[data-portfolio-search]'),cards:$$('.x-mosaic-cell[data-project-wrapper]'),all:$('[data-portfolio-filter="all"]'),unit:'project',after:portfolioRail});
+    addFilterStatus({rail:journalRail,input:$('[data-journal-search-input]'),cards:$$('[data-journal-entry]'),all:$('[data-journal-category="All"]'),unit:'story',after:journalRail?.closest('.journal-tools')||journalRail});
     // A compact, contextual return control is useful on long editorial pages.
     const top=document.createElement('button');top.type='button';top.className='tll-top';top.setAttribute('aria-label','Back to top');top.title='Back to top';top.append(icon('arrow-up'));top.hidden=true;
     document.body.append(top);
@@ -209,7 +209,8 @@
     // Overlay is created by the existing video handler, so upgrade its close control on insertion.
     const mo=new MutationObserver(records=>{for(const r of records)for(const n of r.addedNodes)if(n.nodeType===1&&n.matches('.x-video-overlay')){const close=$('.x-video-overlay__close',n);if(close)contextualize(close)}});
     mo.observe(document.body,{childList:true});
+    document.documentElement.classList.add('tll-icons-ready');
   };
   // Preserve original, accessible text glyphs if the local icon font ever fails.
-  if(document.fonts?.load)document.fonts.load('16px TLLIcons','\uf479').then(fonts=>{if(fonts.length)enhance()}).catch(()=>{});
+  if(document.fonts?.load)document.fonts.load('16px TLLIcons','\uf479').then(fonts=>{if(fonts.length)enhance()},()=>{});
 })();

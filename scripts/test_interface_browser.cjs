@@ -26,8 +26,8 @@ const server=http.createServer((req,res)=>{
   const errors=[];
   // Isolate local UI and the self-hosted icon font. Third-party imagery/video is not needed for these interaction checks.
   await context.route('**/*',route=>route.request().url().startsWith(base)?route.continue():route.abort());
-  const page=await context.newPage();page.on('pageerror',err=>errors.push(err.message));
-  const go=async(route)=>{await page.goto(base+route,{waitUntil:'domcontentloaded'});await page.locator('html.tll-icons-ready').waitFor({timeout:10000})};
+  const page=await context.newPage();page.on('pageerror',err=>{errors.push(err.message);console.error('Browser page error:',err.message)});
+  const go=async(route)=>{await page.goto(base+route,{waitUntil:'domcontentloaded'});await page.locator('html.tll-icons-ready').waitFor({state:'attached',timeout:10000})};
   const visible=async s=>page.locator(s).isVisible();
   const desktop=async width=>{
     await page.setViewportSize({width,height:900});await go('design/');
@@ -64,7 +64,7 @@ const server=http.createServer((req,res)=>{
   await page.locator('.tll-filter-reset').click();assert.equal(await page.locator('.tll-filter-status [role=status]').textContent(),'15 stories found');
   await go('services/interior-design/');
   const faq=page.locator('.tll-service-faq details').first();await faq.locator('summary').click();assert.equal(await faq.getAttribute('open'),'');
-  assert.equal(await faq.locator('summary .tll-icon').getAttribute('data-icon'),'dash-lg');
+  await faq.locator('summary .tll-icon[data-icon="dash-lg"]').waitFor({state:'attached'});
   await faq.locator('summary').click();assert.equal(await faq.getAttribute('open'),null);
   assert.equal(await page.locator('main .x-pill').first().locator('.tll-icon').getAttribute('data-icon'),'chat-dots');
   await go('portfolios/petersen-residence/');
