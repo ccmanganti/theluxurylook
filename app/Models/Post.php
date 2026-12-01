@@ -13,7 +13,7 @@ class Post extends Model
     {
         return $this->cover_upload
             ? \Illuminate\Support\Facades\Storage::disk('public')->url($this->cover_upload)
-            : $this->cover_image;
+            : \App\Support\JournalMedia::resolve($this->slug, $this->cover_image);
     }
 
     public function scopeVisibleOnSite($query)

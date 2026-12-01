@@ -19,6 +19,9 @@ INTERFACE_RELEASE=hashlib.sha256('\n'.join(name+':'+ASSET_VERSIONS[name] for nam
 CRITICAL_NAV=(ASSET_ROOT/'navigation-critical.css').read_text(encoding='utf-8')
 def asset_url(name):return BASE+'assets/'+name+'?v='+ASSET_VERSIONS[name]
 load=lambda filename:json.loads((ROOT/'database/data'/filename).read_text('utf-8'))
+JOURNAL_MANIFEST=ROOT/'public/media/journal/manifest.json'
+JOURNAL_MEDIA=json.loads(JOURNAL_MANIFEST.read_text(encoding='utf-8')) if JOURNAL_MANIFEST.is_file() else {}
+JOURNAL_FALLBACK='media/atelier-motion-poster.jpg'
 JOURNAL_ARCHIVE=load('blog-archive.json'); JOURNAL_BY_SLUG={x['slug']:x for x in JOURNAL_ARCHIVE}; LOCAL_META=load('local-seo-pages.json'); CURRENT_PATH='/'
 PORT=load('portfolio-seed.json')
 PROJECTS=PORT['projects'];CATEGORIES=PORT['categories'];SERVICES=load('services-seed.json')
@@ -365,16 +368,28 @@ def article_markup(source):
     flush_para();flush_items()
     return '\n'.join(out)
 
+def journal_cover(post):
+    item=JOURNAL_MEDIA.get(post['slug'],{})
+    path=item.get('path',JOURNAL_FALLBACK)
+    original=item.get('status') in ('original','recovered')
+    if not (ROOT/'public'/path).is_file():path=JOURNAL_FALLBACK;original=False
+    return U(path).rstrip('/'),original
+
+def journal_image(post,width,height,loading='lazy'):
+    path,original=journal_cover(post)
+    alt=('Journal cover for '+post['title']) if original else 'The Luxury Look interior design inspiration'
+    return f'<img src="{E(path)}" data-journal-image data-image-fallback="{E(U(JOURNAL_FALLBACK).rstrip("/"))}" width="{width}" height="{height}" loading="{loading}" decoding="async" alt="{E(alt)}">'
+
 def journal():
     categories=['All','Interior Design','Home Staging','Real Estate','Travel & Living','Seasonal Living']
     buttons=''.join(f'<button type="button" data-journal-category="{E(c)}" aria-pressed="{"true" if i==0 else "false"}" class="{"is-active" if i==0 else ""}">{E(c)}</button>' for i,c in enumerate(categories))
     cards=''
     for i,p in enumerate(JOURNAL_ARCHIVE):
-        slug=p['slug'];pic=p.get('cover_image') or STOCK[i%len(STOCK)];category=p.get('category') or 'Design'
+        slug=p['slug'];category=p.get('category') or 'Design'
         cards+=f'''<a class="journal-entry" href="{U('blog/'+slug)}" data-journal-entry data-journal-category-value="{E(category)}" data-journal-search="{E((p['title']+' '+p.get('excerpt','')).lower())}">
-          <div class="journal-entry-image"><img src="{E(pic)}" loading="lazy" decoding="async" width="900" height="620" alt="Original Journal article photography for {E(p['title'])}"></div>
+          <div class="journal-entry-image">{journal_image(p,900,620,"eager" if i<3 else "lazy")}</div>
           <div class="journal-entry-caption"><span>{E(category)} / THE JOURNAL</span><h3>{E(p['title'])}</h3><p>{E(p.get('excerpt',''))}</p><b>Read the article ↗</b></div></a>'''
-    return f'''<section class="x-portfolio-lead x-wrap"><div>{eyebrow("THE JOURNAL / DESIGN & LIVING")}<h1>Notes on the<br><em>art of living well.</em></h1><p>Stories on interiors, luxury staging, home ownership, travel and inspired living.</p>{A('contact','Work with the studio')}</div>{media(JOURNAL_ARCHIVE[0].get('cover_image') or STOCK[5],"The Luxury Look Journal cover","portrait")}</section>
+    return f'''<section class="x-portfolio-lead x-wrap"><div>{eyebrow("THE JOURNAL / DESIGN & LIVING")}<h1>Notes on the<br><em>art of living well.</em></h1><p>Stories on interiors, luxury staging, home ownership, travel and inspired living.</p>{A('contact','Work with the studio')}</div><div class="x-media x-media--portrait">{journal_image(JOURNAL_ARCHIVE[0],920,1180,"eager")}</div></section>
 <section class="x-wrap journal-explore x-section"><div class="x-heading"><div>{eyebrow("FROM THE JOURNAL")}<h2>Explore the<br><em>Journal.</em></h2></div><p>Explore {len(JOURNAL_ARCHIVE)} stories on interiors, design, real estate and thoughtful living.</p></div>
 <div class="journal-tools"><label for="journal-search">Search stories</label><input id="journal-search" type="search" placeholder="Try staging, design, travel…" autocomplete="off" data-journal-search-input><div class="journal-filters" role="group" aria-label="Article topics">{buttons}</div></div>
 <div class="journal-list" id="stories">{cards}</div><p class="journal-empty" data-journal-empty hidden>No stories match your search. Try another topic.</p></section>'''
@@ -384,14 +399,14 @@ def journal_post(x):
     p=JOURNAL_BY_SLUG.get(slug)
     if not p:return f'<section class="x-wrap x-section"><h1>Explore our Journal</h1><p>Discover more inspiration and thoughtful design ideas from our Journal.</p>{A("blog","Return to the Journal")}</section>'
     body=article_markup(p['body'])
-    image=p.get('cover_image') or STOCK[0]
+    _,original=journal_cover(p)
     category=p.get('category','The Journal')
     words=len(p['body'].split());mins=max(1,round(words/210))
     related=[z for z in JOURNAL_ARCHIVE if z['slug']!=slug and z.get('category')==category][:3]
     relatedLinks=''.join(f'<a href="{U("blog/"+z["slug"])}">{E(z["title"])} ↗</a>' for z in related)
     return f'''<article class="journal-article"><header class="journal-article-header x-wrap">{eyebrow("THE LUXURY LOOK / THE JOURNAL / "+category)}
       <h1>{E(p['title'])}</h1><p>{E(p['excerpt'])}</p><div class="journal-article-meta"><span>{mins} MIN READ</span> <a href="{U('blog')}">All Journal stories ↗</a></div></header>
-      <figure class="journal-article-hero"><img src="{E(image)}" width="1600" height="850" decoding="async" fetchpriority="high" alt="Source photography from {E(p['title'])}"><figcaption>THE LUXURY LOOK / JOURNAL</figcaption></figure>
+      <figure class="journal-article-hero">{journal_image(p,1600,850,"eager")}<figcaption>THE LUXURY LOOK / JOURNAL{" / ILLUSTRATIVE IMAGE" if not original else ""}</figcaption></figure>
       <div class="journal-article-layout x-wrap" id="story"><aside><span class="x-eyebrow">IN THIS ARTICLE</span><nav data-article-toc aria-label="Article contents"></nav><p>Discover more ideas, perspectives and inspiration from The Luxury Look.</p></aside>
       <div class="journal-article-body" data-article-body>{body}</div></div>
       <section class="journal-related x-wrap x-section"><span class="x-eyebrow">CONTINUE READING</span><h2>More from<br><em>the Journal.</em></h2><div>{relatedLinks if relatedLinks else A('blog','Browse all stories')}</div></section>

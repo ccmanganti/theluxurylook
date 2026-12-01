@@ -6,6 +6,10 @@ on:
       - 'database/data/**'
       - 'scripts/publish_preview.py'
       - 'scripts/check_release.py'
+      - 'scripts/mirror_journal_images.py'
+      - 'scripts/check_journal_media.py'
+      - 'app/Support/JournalMedia.php'
+      - 'app/Models/Post.php'
       - 'app/Support/SiteAssets.php'
       - 'resources/views/layouts/site.blade.php'
       - 'resources/views/site/**'
@@ -47,6 +51,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Archive and optimize original Journal cover photographs
+        run: |
+          python3 -m pip install --disable-pip-version-check Pillow==11.3.0
+          python3 scripts/mirror_journal_images.py
       - name: Generate client-facing website pages
         run: python3 scripts/build_experience_preview.py
       - name: Verify no internal development copy appears in public pages
@@ -60,7 +68,9 @@ jobs:
       - name: Verify eight relaunch workstreams
         run: python3 scripts/check_revamp_eight.py
       - name: Verify local SEO and restored Journal articles
-        run: python3 scripts/check_geo_journal.py
+        run: |
+          python3 scripts/check_geo_journal.py
+          python3 scripts/check_journal_media.py --require-manifest
       - name: Verify Grand Edition visual upgrade
         run: python3 scripts/check_grand_edition.py
       - name: Enforce fade-only motion policy
@@ -79,6 +89,7 @@ jobs:
       - name: Publish website pages to root for branch-based GitHub Pages
         run: |
           python3 scripts/publish_preview.py
+          git add -f -- public/media/journal
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python3 scripts/check_service_seo.py --published

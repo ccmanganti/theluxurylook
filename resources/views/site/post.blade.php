@@ -5,7 +5,7 @@
  $readMinutes=max(1,(int)round($wordCount/210));
 @endphp
 <article class="journal-article"><header class="journal-article-header x-wrap"><span class="x-eyebrow">THE LUXURY LOOK / THE JOURNAL / {{ $post->category ?: 'EDITORIAL' }}</span><h1>{{ $post->title }}</h1><p>{{ $post->excerpt }}</p><div class="journal-article-meta"><span>{{ $readMinutes }} MIN READ</span>@if($post->published_at)<span>{{ $post->published_at->format('F j, Y') }}</span>@endif<a href="{{ route('blog') }}">All Journal stories ↗</a></div></header>
-@if($post->hero_url)<figure class="journal-article-hero"><img src="{{ $post->hero_url }}" width="1600" height="850" fetchpriority="high" decoding="async" alt="Original editorial photograph for {{ $post->title }}"><figcaption>THE LUXURY LOOK / JOURNAL</figcaption></figure>@endif
+@if($post->hero_url)<figure class="journal-article-hero"><img src="{{ $post->hero_url }}" data-journal-image data-image-fallback="{{ \App\Support\JournalMedia::fallback() }}" width="1600" height="850" fetchpriority="high" decoding="async" alt="{{ \App\Support\JournalMedia::alt($post->title, $post->hero_url) }}"><figcaption>THE LUXURY LOOK / JOURNAL@if(str_contains($post->hero_url, '/media/atelier-motion-poster.jpg')) / ILLUSTRATIVE IMAGE@endif</figcaption></figure>@endif
 <div class="journal-article-layout x-wrap" id="story"><aside><span class="x-eyebrow">IN THIS ARTICLE</span><nav data-article-toc aria-label="Article sections"></nav>
 <button type="button" class="journal-share" data-copy-article-link>Copy article link <span aria-hidden="true">↗</span></button>
 @if($post->source_attribution)<p>Original contribution: {{ $post->source_attribution }}</p>@endif

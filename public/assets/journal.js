@@ -1,6 +1,21 @@
 /* Editorial interactions: search/filter, in-page table of contents, progress. No zoom or scroll parallax. */
 (()=>{
   'use strict';
+  // Repair both early network failures and failures after lazy images enter view.
+  const images=[...document.querySelectorAll('img[data-journal-image]')];
+  const repair=img=>{
+    const fallback=img.dataset.imageFallback;
+    if(!fallback||img.dataset.fallbackApplied==='true')return;
+    img.dataset.fallbackApplied='true';img.removeAttribute('srcset');img.removeAttribute('sizes');
+    img.alt='The Luxury Look interior design inspiration';
+    const caption=img.closest('figure')?.querySelector('figcaption');
+    if(caption&&!caption.textContent.includes('ILLUSTRATIVE IMAGE'))caption.textContent+=' / ILLUSTRATIVE IMAGE';
+    if(new URL(img.src,location.href).href!==new URL(fallback,location.href).href){img.loading='eager';img.src=fallback}
+  };
+  images.forEach(img=>{
+    img.addEventListener('error',()=>repair(img));
+    if(img.complete&&!img.naturalWidth&&img.getAttribute('src'))repair(img);
+  });
   const posts=[...document.querySelectorAll('[data-journal-entry]')];
   const search=document.querySelector('[data-journal-search-input]');
   const cats=[...document.querySelectorAll('[data-journal-category]')];

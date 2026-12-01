@@ -60,6 +60,27 @@ const server=http.createServer((req,res)=>{
   assert.equal(await status.textContent(),count+(count===1?' project found':' projects found'));
   await page.locator('.tll-filter-reset').click();assert.equal(await status.textContent(),'54 projects found');
   await go('blog/');assert.equal(await page.locator('.tll-filter-status [role=status]').textContent(),'15 stories found');
+  const checkImages=async(p,selector)=>{
+    const images=p.locator(selector);const count=await images.count();assert(count>0,'no Journal images');
+    for(let i=0;i<count;i++){
+      const image=images.nth(i);await image.scrollIntoViewIfNeeded();
+      await image.evaluate(el=>{el.loading='eager'});
+      await image.evaluate(el=>el.decode());
+      const state=await image.evaluate(el=>({width:el.naturalWidth,height:el.naturalHeight,display:getComputedStyle(el).display,visibility:getComputedStyle(el).visibility,opacity:getComputedStyle(el).opacity,url:el.currentSrc||el.src}));
+      assert(state.width>0&&state.height>0&&state.display!=='none'&&state.visibility==='visible'&&Number(state.opacity)>0,'blank image '+JSON.stringify(state));
+      assert(state.url.startsWith(base+'media/'),'Journal image still depends on external host: '+state.url);
+    }
+    return count;
+  };
+  assert.equal(await checkImages(page,'img[data-journal-image]'),16);
+  // Deliberately fail a cover and ensure the already-hosted fallback decodes.
+  const broken=page.locator('.journal-entry-image img').first();
+  await broken.evaluate(el=>{el.src='/theluxurylook/media/journal/intentional-test-missing.webp'});
+  await broken.evaluate(el=>new Promise((resolve,reject)=>{
+    const stop=Date.now()+5000;const poll=()=>{if(el.dataset.fallbackApplied==='true'&&el.complete&&el.naturalWidth>0)return resolve();if(Date.now()>stop)return reject(new Error('Journal fallback did not load'));setTimeout(poll,50)};poll();
+  }));
+  assert.match(await broken.getAttribute('src'),/atelier-motion-poster\.jpg$/);
+  console.log('PASS: all 15 Journal cards and index hero decode locally; broken-image recovery verified.');
   await page.locator('[data-journal-search-input]').fill('zzzznonexistent');assert.equal(await page.locator('.tll-filter-status [role=status]').textContent(),'0 stories found');
   await page.locator('.tll-filter-reset').click();assert.equal(await page.locator('.tll-filter-status [role=status]').textContent(),'15 stories found');
   await go('services/interior-design/');
@@ -104,6 +125,7 @@ const server=http.createServer((req,res)=>{
         assert.equal(await p.locator('.x-header').count(),1,'shared header');
         assert.equal(await p.locator('.x-footer').count(),1,'shared footer');
         await p.setViewportSize({width:390,height:844});
+        if(route.startsWith('blog/')&&route!=='blog/'&&await p.locator('.journal-article-hero img[data-journal-image]').count())await checkImages(p,'.journal-article-hero img[data-journal-image]');
         assert.equal(await p.locator('.x-menu-toggle').isVisible(),true,'mobile hamburger');
         assert.equal(await p.locator('#primary-nav').isVisible(),false,'mobile navigation default');
         const dims=await p.evaluate(()=>({scroll:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));
