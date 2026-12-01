@@ -9,7 +9,8 @@
   }
   const filters=[...document.querySelectorAll('[data-portfolio-filter]')];
   const cards=[...document.querySelectorAll('[data-category-slug]')];
-  if(filters.length){
+  // The modern mosaic already has a combined category/search controller in experience.js.
+  if(filters.length&&!document.querySelector('.x-filter-rail [data-portfolio-filter]')){
     const update=value=>{
       let visible=0;
       filters.forEach(b=>{const selected=b.dataset.portfolioFilter===value;b.classList.toggle('is-active',selected);b.setAttribute('aria-pressed',String(selected))});

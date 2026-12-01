@@ -7,3 +7,6 @@ The shared Laravel layout and static generator load interface.css and interface.
 - Shared preview/Laravel assets; no SEO URL, production indexing, content-verification or DNS changes.
 
 Run python3 scripts/build_experience_preview.py, python3 scripts/check_interface.py, python3 scripts/check_service_seo.py, node --check public/assets/interface.js, and php artisan test. Automated checks validate generated HTML and font packaging; test at 320, 390, 768 and desktop viewport in browser before launch.
+
+## Follow-up: desktop toggle and contextual interactions
+The generic icon-only display class previously overrode the desktop menu's hidden state. The two navigation modes now have explicit, mutually exclusive display rules. Repetitive arrows are stripped or replaced with purpose-specific font icons; redundant card arrows are removed. Portfolio and journal filters have live counts/reset controls, service navigation has selected-section feedback, gallery images support swipe, and long pages offer a compact return-to-top control. The shared publication workflow runs an actual Chromium regression suite against the generated site (desktop/compact breakpoints, filters, FAQ, gallery, overflow) before publishing. External imagery/video is isolated in these tests; visual checks on real devices are still recommended.

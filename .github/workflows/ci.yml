@@ -26,6 +26,7 @@ jobs:
           python3 scripts/check_service_seo.py
           python3 scripts/check_interface.py
           node --check public/assets/interface.js
+          node --check scripts/test_interface_browser.cjs
       - name: Prepare app
         run: |
           cp .env.example .env

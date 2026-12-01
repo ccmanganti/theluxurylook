@@ -11,6 +11,7 @@ on:
       - 'database/data/services-seed.json'
       - 'scripts/check_service_seo.py'
       - 'scripts/check_interface.py'
+      - 'scripts/test_interface_browser.cjs'
       - 'scripts/revamp8_preview.py'
       - 'scripts/check_revamp_eight.py'
       - 'public/assets/revamp8.css'
@@ -61,6 +62,12 @@ jobs:
       # Mirror rendered HTML into main's root because this Pages site
       # is also configured to serve / (branch) using Jekyll.
       # Do not change Laravel internals or the existing production domain.
+      - name: Browser interaction and responsive layout regression tests
+        run: |
+          npm install --prefix "$RUNNER_TEMP/tll-browser" --no-save --no-package-lock playwright-core@1.51.1
+          export NODE_PATH="$RUNNER_TEMP/tll-browser/node_modules"
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node scripts/test_interface_browser.cjs
       - name: Publish website pages to root for branch-based GitHub Pages
         run: |
           cp -a preview-dist/. .

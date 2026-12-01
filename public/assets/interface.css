@@ -46,7 +46,7 @@
 .tll-icon[data-icon='funnel']::before { content: "\f3e1"; }
 .tll-icon[data-icon='box-arrow-up-right']::before { content: "\f1c5"; }
 /* Consistent, readable affordances. */
-body.x-site .tll-icon-only{display:inline-flex;align-items:center;justify-content:center}
+body.x-site .tll-icon-only:not(.x-menu-toggle){display:inline-flex;align-items:center;justify-content:center}
 body.x-site .tll-icon-only .tll-icon{font-size:1.25rem}
 body.x-site .x-pill .tll-icon,body.x-site .x-nav-cta .tll-icon{font-size:1.05rem;margin-inline-start:.55em}
 body.x-site .x-underlink .tll-icon,body.x-site .tll-service-index .tll-icon{margin-inline-start:.35em}
@@ -190,4 +190,40 @@ body.x-site [hidden]{display:none!important}
 }
 @media(prefers-reduced-motion:reduce){body.x-site .tll-reveal.is-pending{opacity:1!important}body.x-site .tll-reveal,body.x-site .tll-fade-in,body.x-site .x-nav.is-open,body.x-site .x-more-panel{animation:none!important;transition:none!important}}
 
-@media(min-width:1301px){body.x-site .x-nav>a>.tll-nav-icon{display:none}}
+/* Mutually exclusive navigation modes, even after the icon font loads. */
+@media(min-width:1301px){
+ body.x-site .x-menu-toggle,body.x-site .x-menu-toggle.tll-icon-only{display:none!important}
+ body.x-site .x-nav>a>.tll-nav-icon{display:none}
+ body.x-site .x-nav{display:flex}
+}
+@media(max-width:1300px){
+ body.x-site .x-menu-toggle,body.x-site .x-menu-toggle.tll-icon-only{display:flex;align-items:center;justify-content:center}
+ body.x-site .x-menu-toggle.tll-icon-only{background:transparent;border:1px solid #ac9474}
+ body.x-site .x-nav:not(.is-open){display:none}
+ body.x-site .x-nav.is-open{display:flex}
+}
+body.x-site .tll-filter-status{display:flex;align-items:center;justify-content:space-between;gap:.7rem 1.5rem;flex-wrap:wrap;padding:0 0 18px;font-size:13px;color:#6d5e4c}
+body.x-site .tll-filter-status [role=status]{font-weight:600}
+body.x-site .tll-filter-reset{display:inline-flex;align-items:center;gap:.45rem;background:transparent;color:inherit;min-height:44px;padding:7px 12px;border:1px solid #aa987f;cursor:pointer;font:600 11px "DM Sans",sans-serif;letter-spacing:.03em;transition:background-color .22s ease,color .22s ease}
+body.x-site .tll-filter-reset:hover{background:#ded3c3;color:#192a21}
+body.x-site .tll-filter-reset[hidden]{display:none}
+body.x-site .tll-service-index a[aria-current=location]{color:#51442f;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px;font-weight:700}
+body.x-site .tll-filter-status+.x-mosaic,body.x-site .tll-filter-status+.journal-list{animation:tllFadeIn .3s ease both}
+body.x-site .x-project-open .tll-icon{font-size:1.05em}
+body.x-site .x-pill .tll-icon,body.x-site .x-nav-cta .tll-icon{font-size:1.05rem}
+body.x-site .x-pill:hover .tll-icon{color:inherit}
+body.x-site .x-pathway b .tll-icon,body.x-site .x-service-chapter-copy a .tll-icon{margin-left:.35em}
+body.x-site .tll-top{position:fixed;right:clamp(16px,2.2vw,32px);bottom:max(20px,env(safe-area-inset-bottom));width:46px;height:46px;z-index:90;display:grid;place-items:center;color:#f6efdf;background:#24372c;border:1px solid #c5ad88;border-radius:50%;box-shadow:0 3px 18px #17251e30;cursor:pointer;transition:opacity .2s ease,background-color .2s ease}
+body.x-site .tll-top .tll-icon{font-size:1.3rem}
+body.x-site .tll-top:hover{background:#415748}
+body.x-site .tll-top[hidden]{display:none}
+body.x-site .lightbox-image{touch-action:pan-y}
+body.x-site .lightbox-count{font-size:12px;letter-spacing:.08em}
+body.x-site .lightbox button:focus-visible{outline-offset:3px}
+@media(max-width:760px){
+ body.x-site .tll-filter-status{padding-bottom:12px;font-size:12px}
+ body.x-site .tll-filter-reset{padding:6px 10px}
+ body.x-site .tll-top{right:15px;bottom:max(16px,env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){body.x-site .tll-filter-status+.x-mosaic,body.x-site .tll-filter-status+.journal-list{animation:none!important}body.x-site .tll-top{transition:none!important}}
+
