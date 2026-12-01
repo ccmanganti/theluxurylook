@@ -420,3 +420,25 @@ body.x-site .x-footer-legal{border-color:#c1a98340;color:#bdb3a2}
  body.x-site .x-reveal{opacity:1!important}
  body.x-site .x-ambient-fade{display:none!important}
 }
+
+/* Service editorials: a restrained, reading-first layout for search and inquiries. */
+.tll-service-seo { --tll-seo-rule:rgba(90,76,57,.24); }
+.tll-service-index { display:flex; flex-wrap:wrap; gap:.8rem 2rem; align-items:center; padding-block:1.3rem; border-top:1px solid var(--tll-seo-rule); border-bottom:1px solid var(--tll-seo-rule); }
+.tll-service-index a { font-size:.82rem; text-decoration:none; letter-spacing:.035em; }
+.tll-service-index a:hover,.tll-service-index a:focus-visible { text-decoration:underline; text-underline-offset:5px; }
+.tll-service-editorial { padding-block:clamp(2.5rem,6vw,6rem); }
+.tll-service-block { display:grid; grid-template-columns:minmax(0, .85fr) minmax(0,1.15fr); gap:clamp(1.5rem,6vw,7rem); border-bottom:1px solid var(--tll-seo-rule); padding-block:clamp(2rem,5vw,5rem); scroll-margin-top:8rem; }
+.tll-service-block:first-child { padding-top:0; }
+.tll-service-block h2,.tll-service-proof h2 { font-family:"Cormorant Garamond",Georgia,serif; font-weight:500; font-size:clamp(2.3rem,4.3vw,4.2rem); line-height:1.03; margin:.65rem 0 0; letter-spacing:-.025em; }
+.tll-service-copy { max-width:72ch; min-width:0; font-size:clamp(1rem,1.3vw,1.12rem); line-height:1.8; }
+.tll-service-copy p { margin:0 0 1.2em; }
+.tll-service-copy h3 { font-family:"Cormorant Garamond",Georgia,serif; font-size:clamp(1.55rem,2.2vw,2.25rem); line-height:1.2; font-weight:600; margin:1.5em 0 .45em; }
+.tll-service-copy h3:first-child { margin-top:0; }
+.tll-service-faq .tll-service-copy h3 { padding-top:1.2rem; border-top:1px solid var(--tll-seo-rule); }
+.tll-service-faq .tll-service-copy h3:first-child { border-top:0; padding-top:0; }
+.tll-service-proof { display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:2rem 5rem; background:#e5ded1; color:#29251f; padding:clamp(1.8rem,4.5vw,4rem); }
+.tll-service-proof p { max-width:50ch; line-height:1.7; margin-top:1rem; }
+.tll-service-proof>div:last-child { display:grid; gap:1rem; justify-items:start; }
+.tll-service-proof a { color:inherit; }
+#service-details,#service-work { scroll-margin-top:8rem; }
+@media(max-width:760px) { .tll-service-block,.tll-service-proof { grid-template-columns:minmax(0,1fr); gap:1.4rem; } .tll-service-editorial { padding-block:2.5rem; } .tll-service-index { gap:.8rem 1.25rem; } .tll-service-proof { padding:1.6rem; } }
