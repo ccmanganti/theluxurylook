@@ -3,7 +3,7 @@
   'use strict';
   const $=(s,root=document)=>root.querySelector(s), $$=(s,root=document)=>[...root.querySelectorAll(s)];
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const mobile=matchMedia('(max-width:1300px)');
+  const mobile=matchMedia('(max-width:1199px)');
   const nav=$('#primary-nav'),toggle=$('.x-menu-toggle'),header=$('.x-header');
   const onPage=location.pathname.replace(/\/$/,'');
   $$('a[href]',nav||document.createElement('nav')).forEach(a=>{try{if(new URL(a.href).pathname.replace(/\/$/,'')===onPage)a.setAttribute('aria-current','page')}catch{}});
@@ -109,6 +109,7 @@
     const a=el.closest('a'),label=el.textContent.trim().toLowerCase(),raw=a?.getAttribute('href')||'';
     const href=raw.startsWith('#')||/^(tel|mailto):/.test(raw)?raw:(raw.split(/[?#]/)[0].replace(/\/$/,'')+'/');
     if(el.matches('.x-project-open'))return 'images';
+    if(el.matches('button[type=submit]')&&/search/.test(label))return 'search';
     if(el.matches('.x-project-meta>span'))return null;
     if(el.matches('.x-video-overlay__close'))return 'x-lg';
     if(el.matches('.x-founder-film-link')||el.closest('[data-video-url],[data-youtube-url]'))return 'play-fill';
@@ -142,7 +143,7 @@
     if(el.querySelector('.tll-icon'))return;
     const symbol=stripTrailing(el);
     if(el.matches('.x-project-meta>span')){if(symbol)el.hidden=true;return}
-    if(!symbol&&!el.matches('.x-pill,.x-nav-cta,.x-project-open,.x-founder-film-link'))return;
+    if(!symbol&&!el.matches('.x-pill,.lux-btn,.x-nav-cta,.x-project-open,.x-founder-film-link'))return;
     const name=contextualIcon(el,symbol);
     if(name){el.append(icon(name));el.classList.add('tll-has-context-icon')}
   };
@@ -156,10 +157,10 @@
     });
     leading($('.x-mobile-inquiry'),'chat-dots');
     $$('.x-footer-bottom a[href^="mailto:"],a[href^="tel:"]').forEach(a=>leading(a,a.href.startsWith('tel:')?'telephone':'envelope'));
-    $$('.x-pill,.x-underlink,.x-nav-cta,.x-topline a,.x-project-open,.x-project-meta>span,.tll-service-index a,.x-footer-legal a,.x-pathway b,.x-service-chapter-copy a,.r8-home-nav a,.journal-entry b,.journal-entry span,.x-founder-film-link,.x-services-path-links b').forEach(contextualize);
+    $$('.x-pill,.x-underlink,.lux-btn,.lux-line-action,.lux-text-link,.under-link,.button-ink,.x-nav-cta,.x-topline a,.x-project-open,.x-project-meta>span,.tll-service-index a,.x-footer-legal a,.x-pathway b,.x-service-chapter-copy a,.r8-home-nav a,.journal-entry b,.journal-entry span,.x-founder-film-link,.x-services-path-links b').forEach(contextualize);
     // Remaining plain action links with a trailing arrow receive the same contextual treatment.
     $$('main a:not(.x-project-card):not(.journal-entry):not(.x-pathway):not(.x-pill):not(.x-underlink)').filter(a=>!a.querySelector('img,h1,h2,h3,p,article,section')&&/[↗→↓↑]\s*$/.test(a.textContent)).forEach(contextualize);
-    $$('[data-portfolio-search],[data-journal-search-input]').forEach(input=>{
+    $$('[data-portfolio-search],[data-journal-search-input],.tll-utility-page input[type=search]').forEach(input=>{
       if(input.parentElement.classList.contains('tll-search-field'))return;
       const wrap=document.createElement('span');wrap.className='tll-search-field';input.before(wrap);wrap.append(icon('search'),input);
     });

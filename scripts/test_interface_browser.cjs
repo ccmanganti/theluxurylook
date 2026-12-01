@@ -37,8 +37,8 @@ const server=http.createServer((req,res)=>{
     await page.locator('.x-more summary').click();assert.equal(await page.locator('.x-more').getAttribute('open'),'');
     await page.keyboard.press('Escape');assert.equal(await page.locator('.x-more').getAttribute('open'),null);
   };
-  await desktop(1584);await desktop(1366);await desktop(1301);
-  for(const width of [1280,768,390,320]){
+  await desktop(1584);await desktop(1366);await desktop(1280);await desktop(1200);
+  for(const width of [1199,1024,768,390,320]){
     await page.setViewportSize({width,height:800});await go('design/');
     assert.equal(await visible('.x-menu-toggle'),true,'compact menu hidden at '+width);
     assert.equal(await visible('#primary-nav'),false,'compact nav open on load at '+width);
@@ -87,6 +87,38 @@ const server=http.createServer((req,res)=>{
     const dims=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));
     assert(dims.scroll<=dims.viewport+1,'horizontal overflow on '+route+': '+JSON.stringify(dims));
   }
+  // Every generated route, not only a representative sample. Check both navigation
+  // modes after fonts/JS load, and the actual mobile scroll width.
+  const walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(dir,e.name)):e.name.endsWith('.html')?[path.join(dir,e.name)]:[]);
+  const routes=walk(root).map(f=>path.relative(root,f).split(path.sep).join('/')).map(f=>f==='index.html'?'':f.replace(/\/index\.html$/,'/'));
+  const problems=[];let cursor=0;
+  const checkRoute=async p=>{
+    while(cursor<routes.length){
+      const route=routes[cursor++];
+      try{
+        await p.setViewportSize({width:1280,height:900});
+        await p.goto(base+route,{waitUntil:'domcontentloaded',timeout:20000});
+        await p.locator('html.tll-icons-ready').waitFor({state:'attached',timeout:10000});
+        assert.equal(await p.locator('.x-menu-toggle').isVisible(),false,'desktop hamburger');
+        assert.equal(await p.locator('#primary-nav').isVisible(),true,'desktop navigation');
+        assert.equal(await p.locator('.x-header').count(),1,'shared header');
+        assert.equal(await p.locator('.x-footer').count(),1,'shared footer');
+        await p.setViewportSize({width:390,height:844});
+        assert.equal(await p.locator('.x-menu-toggle').isVisible(),true,'mobile hamburger');
+        assert.equal(await p.locator('#primary-nav').isVisible(),false,'mobile navigation default');
+        const dims=await p.evaluate(()=>({scroll:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));
+        assert(dims.scroll<=dims.viewport+1,'horizontal overflow '+JSON.stringify(dims));
+        await p.locator('.x-menu-toggle').click({timeout:2500});
+        assert.equal(await p.locator('#primary-nav').isVisible(),true,'mobile navigation open');
+      }catch(err){problems.push((route||'/')+': '+err.message.slice(0,320))}
+    }
+    await p.close();
+  };
+  const workers=await Promise.all(Array.from({length:5},()=>context.newPage()));
+  workers.forEach(p=>p.on('pageerror',err=>errors.push(err.message)));
+  await Promise.all(workers.map(checkRoute));
+  assert.deepEqual(problems,[],'all-route responsive checks');
+  console.log('PASS: '+routes.length+' generated pages validated in Chromium at 1280px and 390px; shared shell, mutually exclusive menus and mobile overflow.');
   assert.deepEqual(errors,[],'browser errors');
   console.log('PASS: real Chromium desktop/compact menu, contextual icons, portfolio and journal filters, FAQ toggles, gallery keyboard/swipe and mobile overflow checks.');
   await context.close();await browser.close();

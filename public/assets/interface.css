@@ -99,7 +99,7 @@ body.x-site .tll-fade-in,body.x-site .x-more[open] .x-more-panel,body.x-site .tl
 body.x-site a:focus-visible,body.x-site button:focus-visible,body.x-site summary:focus-visible,body.x-site input:focus-visible{outline:2px solid #b99765;outline-offset:4px}
 body.x-site [hidden]{display:none!important}
 /* Tablet and phone: touch-first menu, comfortable reading, compact layout. */
-@media(max-width:1300px){
+@media(max-width:1199px){
  body.x-site .x-header{position:sticky;top:0;z-index:99}
  body.x-site .x-nav-shell{gap:12px;min-height:82px}
  body.x-site .x-nav{max-height:calc(100vh - 116px);max-height:calc(100dvh - 116px);overflow-y:auto;overscroll-behavior:contain;padding:12px clamp(18px,5vw,55px) max(20px,env(safe-area-inset-bottom));}
@@ -191,12 +191,12 @@ body.x-site [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){body.x-site .tll-reveal.is-pending{opacity:1!important}body.x-site .tll-reveal,body.x-site .tll-fade-in,body.x-site .x-nav.is-open,body.x-site .x-more-panel{animation:none!important;transition:none!important}}
 
 /* Mutually exclusive navigation modes, even after the icon font loads. */
-@media(min-width:1301px){
+@media(min-width:1200px){
  body.x-site .x-menu-toggle,body.x-site .x-menu-toggle.tll-icon-only{display:none!important}
  body.x-site .x-nav>a>.tll-nav-icon{display:none}
  body.x-site .x-nav{display:flex}
 }
-@media(max-width:1300px){
+@media(max-width:1199px){
  body.x-site .x-menu-toggle,body.x-site .x-menu-toggle.tll-icon-only{display:flex;align-items:center;justify-content:center}
  body.x-site .x-menu-toggle.tll-icon-only{background:transparent;border:1px solid #ac9474}
  body.x-site .x-nav:not(.is-open){display:none}
@@ -227,3 +227,39 @@ body.x-site .lightbox button:focus-visible{outline-offset:3px}
 }
 @media(prefers-reduced-motion:reduce){body.x-site .tll-filter-status+.x-mosaic,body.x-site .tll-filter-status+.journal-list{animation:none!important}body.x-site .tll-top{transition:none!important}}
 
+
+/* One visual system, including previously legacy editorial and support routes. */
+@media(min-width:1200px){
+ body.x-site #top.x-header{position:relative}
+ body.x-site #top .x-nav-shell{gap:clamp(18px,2.2vw,35px);min-height:104px}
+ body.x-site #top #primary-nav{display:flex!important;position:static;flex-direction:row;align-items:center;justify-content:flex-end;gap:clamp(10px,1.35vw,28px);padding:0;background:transparent;border:0;box-shadow:none;overflow:visible;max-height:none;white-space:nowrap}
+ body.x-site #top #primary-nav>a:not(.x-nav-cta),body.x-site #top #primary-nav summary{display:inline-flex;align-items:center;min-height:0;padding:7px 0;border:0;font-size:10px;letter-spacing:.08em;color:#e8e1d3}
+ body.x-site #top #primary-nav .x-nav-cta{margin-top:0;padding:14px 17px;min-height:0}
+ body.x-site #top .x-more{width:auto}
+ body.x-site #top .x-more-panel{position:absolute;right:0;top:100%;background:#1b2c23;color:#eee3d1;box-shadow:0 12px 28px #0004;min-width:220px;padding:10px;white-space:normal}
+ body.x-site #top .x-more-panel a{color:#eee3d1;padding:9px 11px}
+ body.x-site #top .x-more-panel a:hover{background:#344739;color:#fff}
+ body.x-site #top .x-nav>a>.tll-nav-icon{display:none}
+}
+body.x-site .tll-editorial-page .x-services-hero{align-items:center}
+body.x-site .tll-editorial-page .x-services-hero>div,body.x-site .tll-editorial-page .tll-service-block>div{min-width:0}
+body.x-site .tll-editorial-page .x-services-hero h1{overflow-wrap:break-word}
+body.x-site .tll-editorial-page .tll-service-copy p{max-width:68ch}
+body.x-site .tll-editorial-page .x-actions{margin-top:22px}
+body.x-site .tll-editorial-page .tll-service-editorial{padding-block:clamp(42px,6vw,95px)}
+body.x-site .tll-editorial-page .tll-service-block:last-child{border-bottom:0}
+body.x-site .tll-editorial-page address{font-style:normal;line-height:1.7}
+body.x-site .tll-utility-page{min-height:48vh;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+body.x-site .tll-utility-page h1{max-width:16ch;font-size:clamp(3.5rem,7vw,7.8rem);line-height:.96;margin-block:16px 25px}
+body.x-site .tll-utility-page p{max-width:60ch;line-height:1.75}
+body.x-site .tll-utility-page .x-actions{margin-top:20px}
+body.x-site .tll-utility-page .tll-search-field{width:min(100%,580px)}
+body.x-site .tll-utility-page form{width:min(100%,580px);margin-block:20px}
+body.x-site .tll-utility-page input[type=search]{display:block;width:100%;padding:14px;border:1px solid #a99c87;background:#fff6;min-height:48px;font-size:16px;margin-block:8px 16px}
+@media(max-width:760px){
+ body.x-site .tll-editorial-page .x-services-hero{padding-block:35px 28px;gap:24px}
+ body.x-site .tll-editorial-page .x-services-hero h1,body.x-site .tll-utility-page h1{font-size:clamp(2.8rem,10vw,4.5rem)}
+ body.x-site .tll-editorial-page .tll-service-block{grid-template-columns:minmax(0,1fr)}
+ body.x-site .tll-utility-page{min-height:48vh}
+ body.x-site main .x-wrap,body.x-site main .tll-editorial-page,body.x-site main .tll-service-copy{min-width:0}
+}

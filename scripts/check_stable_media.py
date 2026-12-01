@@ -9,7 +9,7 @@ for x in expected:
     p=public/x
     assert p.exists(),f'Missing {x}'
     h=p.read_text(encoding='utf-8')
-    assert 'media-stable.css?v=20261124-films-v4' in h,x
+    assert re.search(r'media-stable\.css\?v=[0-9a-f]{16}',h),x
     assert 'atelier-motion.mp4' not in h,x
     assert 'data-ambient-video' not in h,x
     assert '<video ' not in h,x
@@ -39,6 +39,6 @@ home=(public/'index.html').read_text(encoding='utf-8')
 assert 'Kristine Vowles' in about and 'IMG_4393_Enhanced' in about and '376382748_' in about
 assert 'NnwE6poxV1c' in about and 'gNeiecujx8Q' in about
 assert 'Meet Kristine' in home and 'Kristine-Vowles-Headshot.jpg' in home
-assert 'founder.css?v=20261124-kristine-v1' in about and 'founder.css?v=20261124-kristine-v1' in home
+assert all(re.search(r'founder\.css\?v=[0-9a-f]{16}',h) for h in (about,home))
 assert '<video ' not in about and 'atelier-motion.mp4' not in about
 print('PASS: founder profile, source portraits, authentic films, optimized fade-only layout.')
