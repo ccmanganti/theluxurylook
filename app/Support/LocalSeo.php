@@ -63,6 +63,7 @@ final class LocalSeo
             if (!empty($record->seo_og_image) || !empty($record->seo_share_image)) $seo['image']=$record->seo_og_image ?: $record->seo_share_image;
             if (!empty($record->seo_location) || !empty($record->seo_locality) || !empty($record->seo_focus_location)) $seo['location']=$record->seo_location ?: $record->seo_locality ?: $record->seo_focus_location;
             if (!empty($record->seo_noindex))$seo['noindex']=true;
+            if ($key==='service' && !$seo['location']) $seo['location']=self::CITY;
             if ($key==='project' && empty($record->seo_location) && empty($record->seo_locality) && empty($record->seo_focus_location) && !empty($record->location))
                 $seo['location']=$record->location;
         }

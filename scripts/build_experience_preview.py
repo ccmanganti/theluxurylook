@@ -170,7 +170,7 @@ def seo_preview_head(meta):
         tags+=f'<meta property="og:image" content="{image}"><meta name="twitter:image" content="{image}">'
     if meta['market']:tags+=f'<meta name="geo.placename" content="{E(meta["market"])}"><meta name="geo.region" content="US-AZ">'
     root='https://www.theluxurylook.com/'
-    business={'@type':'InteriorDesignBusiness','@id':root+'#studio','name':'The Luxury Look','url':root,
+    business={'@type':'LocalBusiness','@id':root+'#studio','name':'The Luxury Look','url':root,
        'address':{'@type':'PostalAddress','streetAddress':'4343 N Scottsdale Rd Suite 150',
           'addressLocality':'Scottsdale','addressRegion':'AZ','postalCode':'85251','addressCountry':'US'}}
     crumbs=[{'@type':'ListItem','position':1,'name':'Home','item':root}]
@@ -189,6 +189,9 @@ def seo_preview_head(meta):
         if meta['article'].get('published_at'):item['datePublished']=meta['article']['published_at']
     if meta['market']:item['spatialCoverage']={'@type':'Place','name':meta['market']}
     data={'@context':'https://schema.org','@graph':[business,item,{'@type':'BreadcrumbList','@id':meta['canonical']+'#breadcrumbs','itemListElement':crumbs}]}
+    if meta['path'].startswith('/services/'):
+        service_item=next((s for s in SERVICES if meta['path']=='/services/'+s['slug']),None)
+        if service_item:data['@graph'].append({'@type':'Service','name':service_item['title'],'description':meta['description'],'provider':{'@id':root+'#studio'},'url':meta['canonical']})
     data_json=json.dumps(data,ensure_ascii=False).replace('<','\\u003c')
     return tags+'<script type="application/ld+json">'+data_json+'</script>'
 
@@ -258,11 +261,43 @@ def services():
         rows+=f'<article class="x-service-chapter"><a class="x-service-chapter-photo x-media x-media--landscape" href="{U("services/"+s["slug"])}"><img src="{E(img)}" width="960" height="720" loading="lazy" alt="Design inspiration for {E(s["title"])}"></a><div class="x-service-chapter-copy">{eyebrow(str(i+1).zfill(2)+" / OUR EXPERTISE")}{h2(E(s["title"]))}<p>{E(s.get("summary"))}</p>{A("services/"+s["slug"],"Explore the service")}</div></article>'
     return f'''<header class="x-services-hero x-wrap"><div>{eyebrow('THE LUXURY LOOK / SERVICES')}<h1>Great design<br><em>changes what</em><br>home feels like.</h1><p>From the first thought to the final piece, we help turn places into environments worth remembering.</p>{pill('contact','Discuss your plans')}</div>{media(CATS['interior-design-projects']['hero_image'],'Interior design layout visual','portrait',True)}</header><section class="x-services-statement x-section x-wrap">{eyebrow('FIND YOUR FIT')}{h2('Not another list of services.<br><em>A way to make your vision real.</em>')}</section><section class="x-services-chapters x-wrap">{rows}</section><section class="x-services-paths x-wrap x-section"><div>{eyebrow('BEYOND THE DESIGN PROJECT')}{h2('Two more ways<br><em>to experience the studio.</em>')}</div><div class="x-services-path-links"><a href="{U('dallas-market')}"><span>CURATED SOURCING</span><strong>Dallas Market Experiences</strong><b>↗</b></a><a href="{U('education')}"><span>KNOWLEDGE &amp; MENTORING</span><strong>Education &amp; Workshops</strong><b>↗</b></a></div></section>'''+row_cta('Every beautiful space<br><em>starts somewhere.</em>')
 
+def service_copy(body):
+    """Render the restricted service copy format (headings and paragraphs only)."""
+    chunks = re.split(r'(?=^## )', body.strip(), flags=re.M)
+    output=[]
+    for i,chunk in enumerate((x.strip() for x in chunks if x.strip()),1):
+        first,sep,rest=chunk.partition('\n')
+        heading=first[3:] if first.startswith('## ') else 'The service'
+        text=rest if first.startswith('## ') else chunk
+        faq=heading.strip()=='Frequently asked questions'
+        content=[]
+        for block in re.split(r'\n\s*\n',text.strip()):
+            if not block.strip():continue
+            if block.startswith('### '):
+                title,_,paragraph=block[4:].partition('\n')
+                content.append(f'<h3>{E(title)}</h3>')
+                if paragraph.strip():content.append(f'<p>{E(paragraph.strip())}</p>')
+            else:content.append(f'<p>{E(block.strip())}</p>')
+        css=' tll-service-faq' if faq else ''
+        idattr=' id="service-faq"' if faq else ''
+        label='GOOD TO KNOW' if faq else 'THE DETAILS'
+        output.append(f'<section class="tll-service-block{css}"{idattr}><div>{eyebrow(str(i).zfill(2)+" / "+label)}<h2>{E(heading)}</h2></div><div class="x-prose tll-service-copy">{"".join(content)}</div></section>')
+    return ''.join(output)
+
 def service(s):
     mapcat={'interior-design':'interior-design-projects','interior-styling':'interior-styling-projects-the-luxury-look','luxury-residential-staging':'home-staging-projects-the-luxury-look','airbnb-staging':'airbnb-staging-the-luxury-look','commercial-staging':'commercial-staging-projects-the-luxury-look','corporate-branding':'corporate-brandding-projects-the-luxury-look'}
+    links={'interior-design':('design','Explore full-service design'),'interior-styling':('design','Explore residential design'),'luxury-residential-staging':('home-staging','Explore luxury home staging'),'commercial-staging':('builders-and-agents','Explore builder and agent services'),'airbnb-staging':('collection','Explore curated furnishings'),'corporate-branding':('portfolio','Explore our portfolio')}
     img=CATS.get(mapcat.get(s['slug']),{}).get('hero_image',STOCK[0])
     related=[p for p in PROJECTS if p.get('category_slug')==mapcat.get(s['slug'])][:3]
-    return f'''<section class="x-service-feature x-service-feature--{len(s['slug'])%3} x-wrap"><div class="x-service-feature-copy">{eyebrow('THE LUXURY LOOK / '+s['title'])}<h1>{E(s['title'])}</h1><p class="x-lead">{E(s.get('summary'))}</p><div class="x-actions">{pill('contact','Start a conversation')}<a href="#process" class="x-underlink">Our approach ↓</a></div></div><div class="x-service-feature-img x-media x-media--landscape"><img src="{E(img)}" width="1100" height="850" alt="Interior design inspiration"></div></section><section class="x-service-promise x-wrap x-section">{eyebrow('01 / THE OPPORTUNITY')}{h2('More than a finished room.<br><em>A better way to live in it.</em>')}<div class="x-service-promise-copy"><p>{E(s['summary'])}</p><div class="x-prose">{E(s.get('body')).replace(chr(10),'<br>')}</div></div></section><section class="x-process-feature" id="process"><div class="x-wrap">{eyebrow('02 / HOW WE WORK')}<div class="x-heading">{h2('From the first conversation<br><em>to the finishing touch.</em>')}<p>Bring us the property, the goals and the questions.</p></div><div class="x-process-steps"><div><b>01</b><h3>Understand the space</h3><p>Talk about the property, the people and the vision.</p></div><div><b>02</b><h3>Set the direction</h3><p>Align priorities, scope and the project approach.</p></div><div><b>03</b><h3>Bring it together</h3><p>Discuss planning, sourcing and the next steps.</p></div></div></div></section><section class="x-related x-wrap x-section"><div class="x-heading"><div>{eyebrow('03 / A LOOK AT THE WORK')}{h2('Imagine the possibilities.')}</div>{A('portfolio','The complete portfolio')}</div><div class="x-related-grid">{''.join(card(p,i) for i,p in enumerate(related))}</div></section>'''+row_cta('It all starts<br><em>with an idea.</em>')
+    extra=A(*links[s['slug']])
+    if s['slug']=='luxury-residential-staging':extra+=A('blog/from-drab-to-market-ready---a-living-room-reinvented','Read the Cave Creek staging story')
+    portfolio_nav='<a href="#service-work">Selected work ↓</a>' if related else ''
+    gallery=f'<section id="service-work" class="x-related x-wrap x-section"><div class="x-heading"><div>{eyebrow("THE PORTFOLIO")}<h2>Work in focus.</h2></div>{A("portfolio","The complete portfolio")}</div><div class="x-related-grid">{"".join(card(p,i) for i,p in enumerate(related))}</div></section>' if related else ''
+    return f'''<article class="tll-service-seo"><section class="x-service-feature x-service-feature--{s["sort_order"]%3} x-wrap"><div class="x-service-feature-copy">{eyebrow("THE LUXURY LOOK / SCOTTSDALE, ARIZONA")}<h1>{E(s["title"])}</h1><p class="x-lead">{E(s.get("summary"))}</p><div class="x-actions">{pill("contact","Discuss your project")}<a href="#service-details" class="x-underlink">Explore the service ↓</a></div></div><div class="x-service-feature-img x-media x-media--{"portrait" if s["sort_order"]%3==1 else "landscape"}"><img src="{E(img)}" width="1100" height="850" fetchpriority="high" alt="{E(s["title"])} design inspiration"></div></section>
+<nav class="tll-service-index x-wrap" aria-label="On this page"><a href="{U("services")}">All services ↗</a><a href="#service-details">The details ↓</a><a href="#service-faq">Questions ↓</a>{portfolio_nav}</nav>
+<div id="service-details" class="x-wrap tll-service-editorial">{service_copy(s.get("body",""))}</div>
+<section class="tll-service-proof x-wrap" aria-label="About the studio"><div>{eyebrow("THE STUDIO")}<h2>Design with intention.</h2><p>Founded by Kristine Vowles in 2013, The Luxury Look brings design and real estate experience to the spaces we help shape.</p></div><div>{A("about","Meet our founder")}{A("awards","Awards and recognition")}{extra}</div></section>{gallery}
+<section class="x-next-cta x-wrap x-section"><div>{eyebrow("YOUR NEXT CHAPTER")}<h2>Let's talk about<br><em>your space.</em></h2></div><div><p>Tell us about your property, goals and timing. Consultations are by appointment with our Scottsdale studio.</p>{pill("contact","Request a consultation")}<p><a class="x-underlink" href="tel:+16025786707">+1 (602) 578-6707</a></p></div></section></article>'''
 
 def offering_index(kind):
     entries=DALLAS if kind=='dallas' else EDU

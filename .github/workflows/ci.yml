@@ -23,6 +23,7 @@ jobs:
         run: |
           python3 scripts/build_experience_preview.py
           python3 scripts/check_public_copy.py
+          python3 scripts/check_service_seo.py
       - name: Prepare app
         run: |
           cp .env.example .env

@@ -325,6 +325,14 @@ class SiteController extends Controller
     {
         // Only true canonical 200 URLs. Do not publish drafts, retired URLs or redirects.
         $paths=LegacyUrl::where('status','ready')->orderBy('path')->pluck('path')->all();
+        // Only include these new service destinations after both launch and indexing approval.
+        if (config('site.launch_ready') && config('site.index_new_pages')) {
+            $servicePaths = Service::visibleOnSite()->get()
+                ->reject(fn ($service) => $service->seo_noindex)
+                ->map(fn ($service) => '/services/'.$service->slug)->all();
+            $paths = array_values(array_unique(array_merge($paths, $servicePaths)));
+            sort($paths);
+        }
         // Unapproved pages, including the homepage, stay out until explicitly reviewed.
         $xml=view('site.sitemap',compact('paths'))->render();
         return response($xml)->header('Content-Type','application/xml; charset=UTF-8');

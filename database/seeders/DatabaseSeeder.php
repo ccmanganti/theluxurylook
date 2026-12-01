@@ -38,7 +38,25 @@ class DatabaseSeeder extends Seeder
             ]);
         }
         foreach ($json('pages-seed.json') as $p) Page::firstOrCreate(['path'=>$p['path']], $p);
-        foreach ($json('services-seed.json') as $s) Service::firstOrCreate(['slug'=>$s['slug']], $s);
+        // Upgrade only the original starter copy; never overwrite studio-edited content.
+        $starterServiceBodies = [
+            'interior-design' => "Design for a life well lived.\n\nExplore our portfolio or contact our Scottsdale studio to discuss your project.",
+            'interior-styling' => "Every detail has a purpose.\n\nExplore our portfolio or contact our Scottsdale studio to discuss your project.",
+            'luxury-residential-staging' => "Inspire the next chapter.\n\nExplore our portfolio or contact our Scottsdale studio to discuss your project.",
+            'commercial-staging' => "Designed for impact.\n\nExplore our portfolio or contact our Scottsdale studio to discuss your project.",
+            'airbnb-staging' => "Spaces guests remember.\n\nExplore our portfolio or contact our Scottsdale studio to discuss your project.",
+            'corporate-branding' => "Make the experience unmistakably yours.\n\nExplore our portfolio or contact our Scottsdale studio to discuss your project.",
+        ];
+        foreach ($json('services-seed.json') as $s) {
+            $service = Service::firstOrCreate(['slug'=>$s['slug']], $s);
+            if (!$service->content_verified && !$service->wasRecentlyCreated &&
+                (blank($service->body) || $service->body === ($starterServiceBodies[$s['slug']] ?? null))) {
+                $service->body = $s['body'];
+                if (blank($service->meta_title)) $service->meta_title = $s['meta_title'];
+                if (blank($service->meta_description)) $service->meta_description = $s['meta_description'];
+                $service->save();
+            }
+        }
         $portfolio = $json('portfolio-seed.json');
         foreach ($portfolio['categories'] as $c) PortfolioCategory::firstOrCreate(['slug'=>$c['slug']], $c);
         foreach ($portfolio['projects'] as $p) {
