@@ -24,3 +24,5 @@ The broader /design and /home-staging pages remain overview destinations and con
 - Confirm the six canonical live routes are 200, metadata and Service structured data are valid, and consultation links and forms work. Submit the production sitemap in Search Console, measure impressions/clicks by landing page, and use actual queries to plan the next batch.
 
 Run `python3 scripts/build_experience_preview.py && python3 scripts/check_public_copy.py && python3 scripts/check_service_seo.py` and `php artisan test`. Existing legacy slugs and migration checks remain unchanged. No search-volume or ranking guarantees are made.
+
+Publication hardening: GitHub Pages now stages the existing awards destination and checks the six service pages' internal links both in the generated preview and against tracked/staged files before publication. The publication workflow also runs for service copy changes. Laravel feature tests cover service rendering, sitemap approval gates and preservation of edited copy.

@@ -4,8 +4,13 @@ from html.parser import HTMLParser
 from pathlib import Path
 import json
 import re
+import subprocess
+import sys
+from urllib.parse import urlsplit, unquote
 
 ROOT=Path(__file__).resolve().parents[1]
+published='--published' in sys.argv
+site=ROOT if published else ROOT/'preview-dist'
 rows=json.loads((ROOT/'database/data/services-seed.json').read_text(encoding='utf-8'))
 class Page(HTMLParser):
     def __init__(self):
@@ -27,7 +32,7 @@ class Page(HTMLParser):
 titles=set();descriptions=set()
 assert len(rows)==6
 for s in rows:
-    slug=s['slug'];path=ROOT/'preview-dist'/'services'/slug/'index.html'
+    slug=s['slug'];path=site/'services'/slug/'index.html'
     raw=path.read_text(encoding='utf-8')
     p=Page();p.feed(raw)
     assert p.h1==1,slug
@@ -44,4 +49,15 @@ for s in rows:
     assert len(s['body'].split())>=260,slug
     assert '"@type": "Service"' in raw,slug
     assert 'tll-service-block' in raw,slug
-print('PASS: six unique service pages, metadata, canonicals, headings, inquiry links, Service schema and review-site indexing protection.')
+    for href in set(p.links):
+        link=urlsplit(href)
+        if href.startswith('#') and link.fragment:
+            assert unquote(link.fragment) in p.ids,(slug,href,'missing section')
+        if link.scheme or link.netloc or not link.path.startswith('/theluxurylook/'):
+            continue
+        rel=unquote(link.path.removeprefix('/theluxurylook/')).strip('/')
+        target=site/rel/'index.html'
+        assert target.is_file(),(slug,href,'missing internal link destination')
+        if published:
+            assert subprocess.run(['git','ls-files','--error-unmatch',str(target.relative_to(ROOT))],cwd=ROOT,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0,(slug,href,'destination not staged/tracked for deployment')
+print('PASS: six unique service pages, metadata, canonicals, headings, inquiry links, Service schema, internal link targets and review-site indexing protection.')
