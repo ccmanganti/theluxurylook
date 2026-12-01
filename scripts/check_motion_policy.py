@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-assets = [ROOT / "public/assets" / f for f in ("experience.css", "site.css", "editorial.css", "revamp.css")]
+assets = [ROOT / "public/assets" / f for f in ("experience.css", "site.css", "editorial.css", "revamp.css", "interface.css")]
 for path in assets:
     css = path.read_text(encoding="utf-8")
     assert not re.search(r"transform\s*:\s*(?:scale|scaleX|scaleY)\s*\(", css, re.I), f"Zoom transform in {path}"
