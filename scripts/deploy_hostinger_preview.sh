@@ -84,7 +84,14 @@ mkdir -p storage/app/public storage/app/private storage/framework/{cache/data,se
 stage="$state/public-ready"
 mkdir "$stage"
 cp -a public/. "$stage/"
-ln -s "$app/storage/app/public" "$stage/storage"
+printf 'User-agent: *\nDisallow: /\n' > "$stage/robots.txt"
+# LiteSpeed serves media outside PHP; keep its directory separate from the
+# private application tree so the latter can retain restrictive permissions.
+media="$site/tll-media"
+[[ ! -e "$media" ]] || { echo 'Media directory already exists.' >&2; exit 1; }
+mv "$app/storage/app/public" "$media"
+ln -s "$media" "$app/storage/app/public"
+ln -s "$media" "$stage/storage"
 if [[ -d "$site/public_html/.well-known" ]]; then cp -a "$site/public_html/.well-known" "$stage/"; fi
 cat > "$stage/index.php" <<'PHP'
 <?php
@@ -106,6 +113,12 @@ Options -Indexes
     Require all denied
 </FilesMatch>
 HTACCESS
+chmod 755 "$media"
+chmod 644 "$media/.htaccess"
+# The PHP worker runs as the account owner but LiteSpeed needs standard read
+# and traversal permissions for the public web root. Private source stays 750.
+find "$stage" -type d -exec chmod 755 {} +
+find "$stage" -type f -exec chmod 644 {} +
 "$php_bin" -l "$stage/index.php"
 printf '%s\n' "$revision" > "$state/source-revision"
 mv "$site/public_html" "$state/original-public"

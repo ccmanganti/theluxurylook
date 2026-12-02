@@ -18,15 +18,27 @@ controller are served. The preview uses a private SQLite database, file-backed
 sessions/cache, and synchronous jobs. Composer resolves and stores the installed
 dependency versions on the server; the repository currently has no lockfile.
 
-The script may run through SSH or a temporary Hostinger custom cron command when
-SSH is unavailable. A lock prevents concurrent runs. `attempted` prevents
+The script may run through SSH or Hostinger File Manager's built-in Terminal.
+This installation uses the built-in Terminal because direct SSH is unavailable
+from the development environment. No cron job was created. Hostinger limits
+custom cron commands to 255 characters; do not paste a long bootstrap command.
+A lock prevents concurrent runs. `attempted` prevents
 automatic retries after a failure; `complete` prevents repeated installations.
-Remove the control-panel job after verification. Never print `.env`, private
+If a temporary control-panel job is used, remove it after verification. Never print `.env`, private
 keys, session data, or credentials in deployment output.
 
 Application path: `~/domains/DOMAIN/tll-deployment/application`.
 Deployment log: `~/domains/DOMAIN/tll-deployment/install.log`.
 Health endpoint: `/up`. CMS sign-in: `/admin`.
+Uploaded media: `~/domains/DOMAIN/tll-media`, linked from both
+`public_html/storage` and the application's public storage disk.
+
+Public web directories must be 755 and public files 644 for LiteSpeed to serve
+them. The initial private 027 umask produced a 750 public root and a 404 health
+response; correcting only public-file permissions restored HTTP 200. Application
+source and logs remain in the private 750 deployment directory; `.env` and the
+SQLite database remain 600. Hostinger's restricted shell also lacks `/dev/fd`,
+so the installer logs directly to a file without Bash process substitution.
 
 Inspect failed logs before retrying; do not remove `attempted` blindly. The
 installer is intentionally for a new website, not for subsequent releases.
@@ -42,8 +54,25 @@ build artifact or deployment log.
 
 ## Verification
 
-Verify the HTTPS homepage, `/up`, `/admin/login`, representative portfolio and
-Journal pages, public CSS/JS and Filament assets. The preview must return
-`X-Robots-Tag: noindex, nofollow, noarchive`, deny crawlers in `/robots.txt`, and
-return 404 for `.env`, database, vendor and other private application paths.
-After an administrator exists, verify editing, uploads and private previews.
+Verified December 3, 2026 (Asia/Manila):
+
+- HTTPS homepage, `/up`, `/admin/login`, `/portfolio`, `/blog`: HTTP 200.
+- All local CSS, JS, font and Livewire assets referenced by the homepage and
+  login returned HTTP 200.
+- Homepage and Filament login rendered correctly in a browser; no failed loaded
+  images were detected on the Journal page.
+- All migrations ran. Database contains 54 projects and 15 articles.
+- HTML responses carry `X-Robots-Tag: noindex, nofollow, noarchive`.
+- `/.env` is blocked with 403. Database, vendor and deployment-log web paths
+  return 404.
+- Hostinger supplies its own `/robots.txt` on temporary domains (Googlebot
+  disallowed, other agents allowed). Laravel's `/index.php/robots.txt` disallows
+  all agents. Preserve the verified HTML noindex headers regardless of the
+  provider's robots override.
+- Source revision `7c5f375a91d80be449af519c135ffb8671a0a0c1` passed the Laravel
+  and URL inventory CI workflow. Public permissions and media-path corrections
+  were applied directly and backported to the deployment script.
+
+Administrator creation is pending the owner's private password entry. No
+default password was created. Authenticated editing, upload and private-preview
+browser checks remain pending until the administrator exists.
