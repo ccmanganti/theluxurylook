@@ -17,7 +17,10 @@ flock -n 9 || exit 0
 # A failed run requires deliberate inspection before retrying.
 [[ ! -f "$state/attempted" ]] || exit 0
 touch "$state/attempted"
-exec > >(tee -a "$state/install.log") 2>&1
+echo "Installation output: $state/install.log"
+# Hostinger's restricted shell does not always expose /dev/fd for process
+# substitution. Write directly to a private log instead of piping through tee.
+exec >> "$state/install.log" 2>&1
 trap 'echo "Deployment failed at line $LINENO. Existing public files are retained; inspect this log before retrying."' ERR
 echo "Installing The Luxury Look preview at $domain from $revision"
 
