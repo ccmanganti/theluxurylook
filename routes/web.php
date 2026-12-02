@@ -2,6 +2,9 @@
 use App\Http\Controllers\SiteController;
 use Illuminate\Support\Facades\Route;
 
+// Private, noindex previews of saved CMS content, including drafts.
+Route::get('/admin/content-preview/projects/{project}',[SiteController::class,'previewProject'])->name('cms.preview.project');
+Route::get('/admin/content-preview/articles/{post}',[SiteController::class,'previewPost'])->name('cms.preview.post');
 Route::get('/', [SiteController::class,'home'])->name('home');
 Route::get('/robots.txt',[SiteController::class,'robots']);
 Route::get('/sitemap.xml',[SiteController::class,'sitemap']);

@@ -263,3 +263,10 @@ body.x-site .tll-utility-page input[type=search]{display:block;width:100%;paddin
  body.x-site .tll-utility-page{min-height:48vh}
  body.x-site main .x-wrap,body.x-site main .tll-editorial-page,body.x-site main .tll-service-copy{min-width:0}
 }
+
+/* CMS-managed captions and comparison pairs. */
+body.x-site .x-gallery-photo{position:relative}
+body.x-site .tll-photo-caption{position:absolute;left:0;bottom:0;max-width:calc(100% - 60px);padding:10px 14px;background:#18251ddd;color:#f6f0e4;font-size:12px;line-height:1.4;z-index:3;overflow-wrap:anywhere;pointer-events:none}
+body.x-site .tll-comparison{margin:0 0 24px;min-width:0}
+body.x-site .tll-comparison-caption{font-size:14px;line-height:1.65;color:#645a50;padding:12px 0}
+body.x-site .journal-article-body img{display:block;max-width:100%;height:auto;margin-block:24px;object-fit:contain}

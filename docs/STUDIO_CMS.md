@@ -1,0 +1,16 @@
+# Studio CMS — editor guide
+Open /admin on the Laravel installation and sign in as an authorized administrator. The dashboard links to portfolio projects, case studies, categories and Journal articles. Existing content, image references and URLs are retained.
+
+## Portfolio projects
+1. Find a project by name, location, category or visibility. Use Details to edit its description, category, placement and publishing settings. Existing slugs are locked to protect SEO; new projects start as drafts.
+2. Photos: upload the cover, add individual gallery photos with descriptions/captions, drag to reorder, or bulk-upload. Individual photos display before additional bulk uploads. Imported links remain editable. Removing an image reference does not delete its underlying file.
+3. Case study: add the client brief, design approach, scope, before/after pairs and verified outcomes. Verified metrics require evidence; approved quotes require attribution. The Case studies sidebar lists the same project records, not duplicates.
+4. Preview saved project privately. Show on website controls visibility; approval is additionally required in production.
+
+## Journal
+Use Journal articles to create or edit a story, format text, upload inline images, set a cover, and manage visibility, approval, attribution and SEO. Publication date is editorial metadata, not a scheduler. Preview saved content before publishing. Hide an article rather than permanently deleting a legacy URL.
+
+## Laravel hosting
+Back up the database and persistent storage/app/public. Use the existing Laravel 12 and Filament 5 dependencies. Configure APP_URL, APP_KEY, database and launch flags. Run composer install, php artisan migrate --force, php artisan storage:link if needed, php artisan filament:assets and php artisan optimize:clear. Serve public/ as the document root; keep storage persistent and allow 10 MB image uploads. Seed only on a new database or after reviewing and backing up existing data. Create an authorized admin deliberately; never commit credentials. Run php artisan test and verify the admin login, editing, uploads and previews on the PHP host.
+
+The static GitHub Pages preview is generated from seed data, not the live CMS. Production hosting, DNS and launch flags are unchanged.

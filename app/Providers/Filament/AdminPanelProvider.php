@@ -24,6 +24,9 @@ class AdminPanelProvider extends PanelProvider
             ->default()->id('admin')->path('admin')->login()
             ->brandName('The Luxury Look | Studio CMS')
             ->colors(['primary' => Color::Amber])
+            ->sidebarCollapsibleOnDesktop()
+            ->navigationGroups(['Portfolio & case studies','Journal'])
+            ->widgets([\App\Filament\Widgets\ContentOverview::class])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
             ->pages([Dashboard::class])
             ->middleware([

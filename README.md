@@ -86,3 +86,6 @@ python3 scripts/build_static_preview.py
 ```
 
 GitHub Actions renders the same static preview into the repository root for the existing branch-based GitHub Pages configuration. `public/assets/site.css` and `public/assets/site.js` are shared by both the PHP views and the temporary preview. Temporary generated HTML is not the source of truth for the Laravel application.
+
+## Studio CMS
+The Filament 5 dashboard links to Portfolio projects (Details / Photos / Case study), Case studies, Portfolio categories and Journal articles (Write / Cover photo / Publish & SEO). Drafts have private previews. Run `php artisan migrate --force`, `php artisan storage:link` if needed, and `php artisan filament:assets` after deploying to PHP hosting. GitHub Pages is a static review and cannot execute the backend. See `docs/STUDIO_CMS.md`.

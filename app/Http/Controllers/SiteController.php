@@ -199,6 +199,16 @@ class SiteController extends Controller
     public function project(string $slug)
     {
         $project = Project::visibleOnSite()->with('category')->where('slug',$slug)->firstOrFail();
+        return $this->renderProject($project);
+    }
+    public function previewProject(Request $request, Project $project)
+    {
+        abort_unless($request->user()?->is_admin,403);
+        $project->loadMissing('category');
+        return response($this->renderProject($project,true))->header('X-Robots-Tag','noindex, nofollow, noarchive')->header('Cache-Control','private, no-store');
+    }
+    private function renderProject(Project $project,bool $preview=false)
+    {
         $related = Project::visibleOnSite()->where('id','!=',$project->id)
             ->when($project->portfolio_category_id,fn($q)=>$q->where('portfolio_category_id',$project->portfolio_category_id))
             ->orderBy('sort_order')->take(3)->get();
@@ -206,6 +216,8 @@ class SiteController extends Controller
             'title'=>$project->meta_title ?: $project->title.' | The Luxury Look',
             'description'=>$project->meta_description ?: $project->summary,
             'image'=>$project->hero_url,
+            'path'=>'/portfolios/'.$project->slug,
+            'noindex'=>$preview||!$project->content_verified,
         ]);
     }
 
@@ -219,12 +231,22 @@ class SiteController extends Controller
     public function post(string $slug)
     {
         $post = Post::visibleOnSite()->where('slug',$slug)->firstOrFail();
+        return $this->renderPost($post);
+    }
+    public function previewPost(Request $request, Post $post)
+    {
+        abort_unless($request->user()?->is_admin,403);
+        return response($this->renderPost($post,true))->header('X-Robots-Tag','noindex, nofollow, noarchive')->header('Cache-Control','private, no-store');
+    }
+    private function renderPost(Post $post,bool $preview=false)
+    {
         $relatedPosts=Post::visibleOnSite()->where('id','!=',$post->id)->where('category',$post->category)->limit(3)->get();
         return $this->view('site.post',compact('post','relatedPosts'),[
             'title'=>$post->meta_title ?: $post->title.' | The Luxury Look',
             'description'=>$post->meta_description ?: $post->excerpt,
             'image'=>$post->hero_url,
-            'noindex'=>!$post->content_verified,
+            'path'=>'/blog/'.$post->slug,
+            'noindex'=>$preview||!$post->content_verified,
         ]);
     }
 

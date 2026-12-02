@@ -23,8 +23,8 @@ class PortfolioCategory extends Model
 
     public function scopeVisibleOnSite($query)
     {
+        $query->where('is_published', true);
         if (config('site.launch_ready')) {
-            $query->where('is_published', true);
             if (in_array('content_verified', $this->getFillable(), true)) {
                 $query->where('content_verified', true);
             }

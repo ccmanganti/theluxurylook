@@ -1,5 +1,7 @@
 <?php
 namespace App\Filament\Resources\ProjectResource\Pages;
-use App\Filament\Resources\ProjectResource;
-use Filament\Resources\Pages\EditRecord;
-class EditProject extends EditRecord { protected static string $resource = ProjectResource::class; }
+class EditProject extends ProjectEditPage
+{
+    protected static ?string $navigationLabel='Project details';
+    public function getSubheading(): ?string {return 'Update the project name, category, story and publication settings. Use Photos or Case study above for the rest.';}
+}
