@@ -11,10 +11,12 @@ use App\Filament\Resources\StudioVideoResource\Pages;
 
 class StudioVideoResource extends Resource {
     protected static ?string $model=StudioVideo::class;
-    protected static ?string $navigationLabel='Studio Videos';
-    protected static ?int $navigationSort=6;
+    protected static ?string $navigationLabel='Videos';
+    protected static ?int $navigationSort=5;
+    protected static string|\UnitEnum|null $navigationGroup='Website';
+    protected static string|\BackedEnum|null $navigationIcon='heroicon-o-film';
     public static function form(Schema $schema):Schema {
-        return $schema->components([
+        $sections=[
             Section::make('Film / YouTube or Vimeo')->description('Paste a YouTube link, a Vimeo watch link or a Vimeo player URL. For unlisted Vimeo videos keep the h= hash. Video providers load only when someone presses Play.')->schema([
                 TextInput::make('title')->required()->maxLength(255),
                 TextInput::make('video_url')->label('Video URL (YouTube or Vimeo)')->required()->url()->maxLength(2048)->columnSpanFull()
@@ -31,7 +33,8 @@ class StudioVideoResource extends Resource {
                 Toggle::make('content_verified')->label('Approved for public launch')
                     ->helperText('Confirm permission, the correct title and provider embedding settings before production launch.'),
             ])->columns(3),
-        ]);
+        ];
+        return $schema->components(\App\Filament\Support\Workspace::tabs(['Video'=>[$sections[0]],'Publishing'=>[$sections[1]]]))->columns(1);
     }
     public static function table(Table $table):Table {
         return $table->columns([
@@ -39,8 +42,8 @@ class StudioVideoResource extends Resource {
             TextColumn::make('provider')->label('Provider'),
             TextColumn::make('placement')->sortable(),
             IconColumn::make('is_published')->boolean(),IconColumn::make('content_verified')->boolean(),
-            TextColumn::make('updated_at')->dateTime()->sortable()
-        ])->defaultSort('sort_order');
+            TextColumn::make('updated_at')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault:true)
+        ])->defaultSort('sort_order')->paginated([10,25,50])->defaultPaginationPageOption(10);
     }
     public static function getPages():array {return [
         'index'=>Pages\ListStudioVideos::route('/'),

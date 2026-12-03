@@ -1,0 +1,32 @@
+<?php
+namespace Tests\Feature;
+
+use App\Filament\Resources\{ProjectResource,PostResource,CaseStudyResource,PageResource,ServiceResource,PortfolioCategoryResource,FounderProfileResource,ExperienceOfferingResource,StudioVideoResource,InquiryResource,LegacyUrlResource};
+use App\Models\{Project,Post,User};
+use Filament\Facades\Filament;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class StudioWorkspaceTest extends TestCase
+{
+    use RefreshDatabase;
+    public function test_all_workspaces_and_dashboard_render_for_editors(): void
+    {
+        $this->seed();
+        $this->actingAs(User::create(['name'=>'Studio editor','email'=>'workspace@example.test','password'=>'test-password','is_admin'=>true]));
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $this->get('/admin')->assertOk()->assertSee('Common tasks')->assertSee('Recently updated projects')->assertSee('Open portfolio');
+        foreach([ProjectResource::class,PostResource::class,CaseStudyResource::class,PageResource::class,ServiceResource::class,PortfolioCategoryResource::class,FounderProfileResource::class,ExperienceOfferingResource::class,StudioVideoResource::class,InquiryResource::class,LegacyUrlResource::class] as $resource){
+            $this->get($resource::getUrl('index'))->assertOk();
+        }
+        $project=Project::firstOrFail();
+        $this->get(ProjectResource::getUrl('edit',['record'=>$project]))->assertOk()->assertSee('Overview')->assertSee('Publishing')->assertSee('Advanced');
+        $this->get(ProjectResource::getUrl('photos',['record'=>$project]))->assertOk()->assertSee('Gallery photographs')->assertSee('Captions &amp; links',false);
+        $this->get(ProjectResource::getUrl('case-study',['record'=>$project]))->assertOk()->assertSee('Before and after')->assertSee('Results');
+        foreach([PageResource::class,ServiceResource::class,PortfolioCategoryResource::class,FounderProfileResource::class,ExperienceOfferingResource::class,StudioVideoResource::class,LegacyUrlResource::class] as $resource) {
+            $this->get($resource::getUrl('create'))->assertOk();
+            $record=$resource::getModel()::first();
+            if($record)$this->get($resource::getUrl('edit',['record'=>$record]))->assertOk();
+        }
+    }
+}

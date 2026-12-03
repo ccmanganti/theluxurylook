@@ -9,10 +9,12 @@ use Filament\Tables\{Table,Columns\TextColumn,Columns\IconColumn};
 use App\Filament\Resources\ExperienceOfferingResource\Pages;
 class ExperienceOfferingResource extends Resource {
     protected static ?string $model=ExperienceOffering::class;
-    protected static ?string $navigationLabel='Buying Trips, Dallas & Education';
-    protected static ?int $navigationSort=4;
+    protected static ?string $navigationLabel='Trips & education';
+    protected static ?int $navigationSort=3;
+    protected static string|\UnitEnum|null $navigationGroup='Website';
+    protected static string|\BackedEnum|null $navigationIcon='heroicon-o-calendar-days';
     public static function form(Schema $schema):Schema {
-        return $schema->components([
+        $sections=[
             Section::make('Offering and audience')->schema([
                 Select::make('kind')->label('Section')->options(['buying-trip'=>'Buying Trips (other journeys)','dallas'=>'Dallas Market (one destination)','education'=>'Education & Workshops'])->required(),
                 TextInput::make('title')->required()->maxLength(250),TextInput::make('slug')->required()->maxLength(110)
@@ -30,10 +32,10 @@ class ExperienceOfferingResource extends Resource {
                 TextInput::make('youtube_url')->label('Optional YouTube or Vimeo film URL')->url()->columnSpanFull()->helperText('Click-to-play film overlay only. Accepts approved YouTube/Vimeo links, including an unlisted Vimeo h= hash.'),
                 Repeater::make('gallery')->label('Editorial gallery')->schema([
                     TextInput::make('url')->label('Image URL')->url()->required(),TextInput::make('alt')->maxLength(250)
-                ])->reorderable()->columns(2)->columnSpanFull(),
+                ])->reorderable()->collapsible()->collapsed()->columns(2)->columnSpanFull(),
                 Repeater::make('highlights')->label('What is included / discussion topics')->schema([
                     TextInput::make('title')->required(),Textarea::make('body')->rows(2)
-                ])->reorderable()->columns(2)->columnSpanFull()
+                ])->reorderable()->collapsible()->collapsed()->columns(2)->columnSpanFull()
             ])->columns(2),
             Section::make('Publication & SEO')->schema([
                 Toggle::make('featured'),Toggle::make('is_published')->default(true),
@@ -42,15 +44,16 @@ class ExperienceOfferingResource extends Resource {
                 Textarea::make('meta_description')->rows(2),TextInput::make('seo_locality')->label('Verified locality (optional)')->helperText('Only specify a city genuinely relevant to this content; the studio is based in Scottsdale.'),
         TextInput::make('seo_share_image')->label('Social preview image URL')->url()->helperText('Use approved imagery only.'),
             ])->columns(2),
-        ]);
+        ];
+        return $schema->components(\App\Filament\Support\Workspace::tabs(['Details'=>[$sections[0]],'Photos & highlights'=>[$sections[1]],'Publishing & SEO'=>[$sections[2]]]))->columns(1);
     }
     public static function table(Table $table):Table {
         return $table->columns([
             TextColumn::make('title')->searchable()->sortable(),TextColumn::make('kind')->badge(),
-            TextColumn::make('slug')->searchable(),IconColumn::make('featured')->boolean(),
+            TextColumn::make('slug')->searchable()->toggleable(isToggledHiddenByDefault:true),IconColumn::make('featured')->boolean(),
             IconColumn::make('content_verified')->boolean()->label('Approved'),
-            TextColumn::make('updated_at')->dateTime()->sortable(),
-        ])->defaultSort('kind');
+            TextColumn::make('updated_at')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault:true),
+        ])->defaultSort('kind')->paginated([10,25,50])->defaultPaginationPageOption(10);
     }
     public static function getPages():array {return [
         'index'=>Pages\ListExperienceOfferings::route('/'),

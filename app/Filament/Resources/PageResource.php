@@ -12,12 +12,14 @@ use App\Filament\Resources\PageResource\Pages;
 class PageResource extends Resource
 {
     protected static ?string $model = Page::class;
-    protected static ?string $navigationLabel = 'Pages';
-    protected static ?int $navigationSort = 5;
+    protected static ?string $navigationLabel='Website pages';
+    protected static ?int $navigationSort=1;
+    protected static string|\UnitEnum|null $navigationGroup='Website';
+    protected static string|\BackedEnum|null $navigationIcon='heroicon-o-document-duplicate';
 
     public static function form(Schema $schema): Schema
     {
-        return $schema->components([
+        $sections=[
 
     Section::make('Page content')->schema([
         TextInput::make('path')->required()->unique(ignoreRecord: true)->helperText('Keep exact legacy path, including the leading slash.'),
@@ -37,20 +39,20 @@ class PageResource extends Resource
             TextInput::make('image_url')->label('Image URL')->url(),
             TextInput::make('youtube_url')->label('YouTube or Vimeo link')->url(),
             TextInput::make('cta_text'),TextInput::make('cta_url'),
-        ])->reorderable()->columns(2)->columnSpanFull(),
+        ])->reorderable()->collapsible()->collapsed()->columns(2)->columnSpanFull(),
     ])->columns(2),
     Section::make('SEO and launch readiness')->schema([
         TextInput::make('meta_title')->maxLength(255),Textarea::make('meta_description'),TextInput::make('seo_locality')->label('Verified locality (optional)')->helperText('Only specify a city genuinely relevant to this content; the studio is based in Scottsdale.'),
         TextInput::make('seo_share_image')->label('Social preview image URL')->url()->helperText('Use approved imagery only.'),
         Toggle::make('is_published'),Toggle::make('content_verified'),
     ]),
-
-        ]);
+        ];
+        return $schema->components(\App\Filament\Support\Workspace::tabs(['Content'=>[$sections[0]],'Layout & media'=>[$sections[1]],'Publishing & SEO'=>[$sections[2]]]))->columns(1);
     }
 
     public static function table(Table $table): Table
     {
-        return $table->columns([TextColumn::make('title')->searchable(),TextColumn::make('path')->searchable(),IconColumn::make('content_verified')->boolean(),IconColumn::make('is_published')->boolean()])->defaultSort('updated_at', 'desc');
+        return $table->columns([TextColumn::make('title')->searchable(),TextColumn::make('path')->searchable(),IconColumn::make('content_verified')->boolean(),IconColumn::make('is_published')->boolean()])->defaultSort('updated_at', 'desc')->paginated([10,25,50])->defaultPaginationPageOption(10);
     }
 
     public static function getPages(): array

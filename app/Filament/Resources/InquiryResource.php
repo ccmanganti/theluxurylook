@@ -12,12 +12,14 @@ use App\Filament\Resources\InquiryResource\Pages;
 class InquiryResource extends Resource
 {
     protected static ?string $model = Inquiry::class;
-    protected static ?string $navigationLabel = 'Client Inquiries';
-    protected static ?int $navigationSort = 7;
+    protected static ?string $navigationLabel='Client inquiries';
+    protected static ?int $navigationSort=1;
+    protected static string|\UnitEnum|null $navigationGroup='Client inquiries';
+    protected static string|\BackedEnum|null $navigationIcon='heroicon-o-inbox';
 
     public static function form(Schema $schema): Schema
     {
-        return $schema->components([
+        $sections=[
 
     Section::make('Received inquiry')->schema([
         TextInput::make('name')->disabled(),TextInput::make('email')->disabled(),
@@ -25,13 +27,13 @@ class InquiryResource extends Resource
         Textarea::make('message')->disabled()->rows(8)->columnSpanFull(),
     ])->columns(2),
     Section::make('Follow-up')->schema([Select::make('status')->options(['new'=>'New','contacted'=>'Contacted','qualified'=>'Qualified','closed'=>'Closed'])->required()]),
-
-        ]);
+        ];
+        return $schema->components($sections)->columns(1);
     }
 
     public static function table(Table $table): Table
     {
-        return $table->columns([TextColumn::make('name')->searchable(),TextColumn::make('email')->searchable(),TextColumn::make('service'),TextColumn::make('status')->badge(),TextColumn::make('created_at')->dateTime()->sortable()])->defaultSort('updated_at', 'desc');
+        return $table->columns([TextColumn::make('name')->searchable(),TextColumn::make('email')->searchable(),TextColumn::make('service'),TextColumn::make('status')->badge(),TextColumn::make('created_at')->dateTime()->sortable()])->defaultSort('updated_at', 'desc')->paginated([10,25,50])->defaultPaginationPageOption(10);
     }
 
     public static function getPages(): array

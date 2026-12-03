@@ -10,10 +10,12 @@ use App\Filament\Resources\FounderProfileResource\Pages;
 
 class FounderProfileResource extends Resource {
     protected static ?string $model=FounderProfile::class;
-    protected static ?string $navigationLabel='Meet Kristine';
-    protected static ?int $navigationSort=2;
+    protected static ?string $navigationLabel='About Kristine';
+    protected static ?int $navigationSort=4;
+    protected static string|\UnitEnum|null $navigationGroup='Website';
+    protected static string|\BackedEnum|null $navigationIcon='heroicon-o-user-circle';
     public static function form(Schema $schema):Schema {
-        return $schema->components([
+        $sections=[
           Section::make('Founder identity')->description('Founder profile used on the homepage and About page. Draft language requires Kristine’s approval before publishing.')->schema([
             TextInput::make('name')->required()->maxLength(255), TextInput::make('role')->required()->maxLength(255),TextInput::make('eyebrow'),
             TextInput::make('headline')->required()->columnSpanFull(),Textarea::make('lead')->rows(4)->columnSpanFull(),
@@ -32,7 +34,7 @@ class FounderProfileResource extends Resource {
             Textarea::make('career_bio')->label('Career & founding story')->rows(7)->columnSpanFull(),
             Textarea::make('approach_bio')->label('Design philosophy and collaboration')->rows(7)->columnSpanFull(),
             Textarea::make('beyond_bio')->label('Education, buying trips and beyond the studio')->rows(6)->columnSpanFull(),
-            Repeater::make('principles')->label('Approach pillars')->schema([TextInput::make('title')->required(),Textarea::make('description')->required()->rows(3)])->reorderable()->columns(2)->columnSpanFull(),
+            Repeater::make('principles')->label('Approach pillars')->schema([TextInput::make('title')->required(),Textarea::make('description')->required()->rows(3)])->reorderable()->collapsible()->collapsed()->columns(2)->columnSpanFull(),
           ]),
           Section::make('Founder on film')->description('The Sedona interview features Kristine; the player loads only after visitors click.')->schema([
             TextInput::make('interview_url')->label('Approved YouTube or Vimeo URL')->url()->columnSpanFull(),
@@ -43,10 +45,11 @@ class FounderProfileResource extends Resource {
             Toggle::make('is_published')->label('Show on review site'),
             Toggle::make('content_verified')->label('Kristine approved for production')->helperText('The founder profile stays hidden in launch mode until bio and photo rights are approved.'),
           ])->columns(2),
-        ]);
+        ];
+        return $schema->components(\App\Filament\Support\Workspace::tabs(['Profile'=>[$sections[0]],'Photos'=>[$sections[1]],'Biography'=>[$sections[2]],'Film'=>[$sections[3]],'Approval'=>[$sections[4]]]))->columns(1);
     }
     public static function table(Table $table):Table {
-        return $table->columns([TextColumn::make('name')->searchable(),TextColumn::make('role'),IconColumn::make('is_published')->boolean(),IconColumn::make('content_verified')->label('Approved')->boolean(),TextColumn::make('updated_at')->dateTime()->sortable()]);
+        return $table->columns([TextColumn::make('name')->searchable(),TextColumn::make('role'),IconColumn::make('is_published')->boolean(),IconColumn::make('content_verified')->label('Approved')->boolean(),TextColumn::make('updated_at')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault:true)]);
     }
     public static function getPages():array{return ['index'=>Pages\ListFounderProfiles::route('/'),'create'=>Pages\CreateFounderProfile::route('/create'),'edit'=>Pages\EditFounderProfile::route('/{record}/edit')];}
 }

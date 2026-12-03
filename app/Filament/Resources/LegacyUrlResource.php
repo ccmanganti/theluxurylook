@@ -12,12 +12,14 @@ use App\Filament\Resources\LegacyUrlResource\Pages;
 class LegacyUrlResource extends Resource
 {
     protected static ?string $model = LegacyUrl::class;
-    protected static ?string $navigationLabel = 'Legacy URL Audit';
-    protected static ?int $navigationSort = 6;
+    protected static ?string $navigationLabel='URL & SEO audit';
+    protected static ?int $navigationSort=1;
+    protected static string|\UnitEnum|null $navigationGroup='Technical settings';
+    protected static string|\BackedEnum|null $navigationIcon='heroicon-o-link';
 
     public static function form(Schema $schema): Schema
     {
-        return $schema->components([
+        $sections=[
 
     Section::make('Original URL')->schema([
         TextInput::make('path')->required()->unique(ignoreRecord: true),
@@ -29,13 +31,13 @@ class LegacyUrlResource extends Resource
         TextInput::make('redirect_to')->helperText('Only absolute local paths starting with /; use only when redirect is approved.'),
         Textarea::make('migration_notes')->rows(5),
     ]),
-
-        ]);
+        ];
+        return $schema->components(\App\Filament\Support\Workspace::tabs(['Original URL'=>[$sections[0]],'Migration decision'=>[$sections[1]]]))->columns(1);
     }
 
     public static function table(Table $table): Table
     {
-        return $table->columns([TextColumn::make('path')->searchable()->copyable(),TextColumn::make('content_type'),TextColumn::make('status')->badge(),IconColumn::make('included_in_original_sitemap')->boolean()])->defaultSort('updated_at', 'desc');
+        return $table->columns([TextColumn::make('path')->searchable()->copyable(),TextColumn::make('content_type'),TextColumn::make('status')->badge(),IconColumn::make('included_in_original_sitemap')->boolean()])->defaultSort('updated_at', 'desc')->paginated([10,25,50])->defaultPaginationPageOption(10);
     }
 
     public static function getPages(): array
