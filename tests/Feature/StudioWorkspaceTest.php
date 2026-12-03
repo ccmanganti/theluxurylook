@@ -10,6 +10,19 @@ use Tests\TestCase;
 class StudioWorkspaceTest extends TestCase
 {
     use RefreshDatabase;
+    public function test_article_creation_no_longer_requires_a_url(): void
+    {
+        $this->actingAs(User::create(['name'=>'Studio editor','email'=>'article-test@example.test','password'=>'test-password','is_admin'=>true]));
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        \Livewire\Livewire::test(\App\Filament\Resources\PostResource\Pages\CreatePost::class)
+            ->fillForm(['title'=>'A New Journal Story','category'=>'Interior Design','body'=>'A short test article.'])
+            ->call('create')->assertHasNoFormErrors();
+        $post=Post::where('slug','a-new-journal-story')->firstOrFail();
+        $this->assertFalse($post->is_published);
+        $post->update(['title'=>'A revised title']);
+        $this->assertSame('a-new-journal-story',$post->fresh()->slug);
+    }
+
     public function test_all_workspaces_and_dashboard_render_for_editors(): void
     {
         $this->seed();

@@ -27,6 +27,7 @@ class AdminPanelProvider extends PanelProvider
             ->unsavedChangesAlerts()
             ->renderHook('panels::head.end',fn()=>view('filament.studio-style'))
             ->sidebarCollapsibleOnDesktop()
+            ->sidebarWidth('15.5rem')
             ->navigationGroups([
                 \Filament\Navigation\NavigationGroup::make()->label('Portfolio & case studies'),
                 \Filament\Navigation\NavigationGroup::make()->label('Journal'),

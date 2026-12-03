@@ -26,7 +26,7 @@ class PostResource extends Resource
         return $schema->components([
             Tabs::make('Article workspace')->tabs([
                 Tab::make('Write article')->icon('heroicon-o-pencil-square')->schema([
-                    ContentFields::title()->label('Article title')->columnSpanFull(),
+                    TextInput::make('title')->label('Article title')->required()->maxLength(250)->columnSpanFull(),
                     Select::make('category')->label('Topic')->options(static::categories())->searchable()->required(),
                     TextInput::make('author_name')->label('Author name')->maxLength(250),
                     Textarea::make('excerpt')->label('Short summary')->rows(3)->columnSpanFull()->helperText('Appears in the Journal listing.'),
@@ -41,7 +41,11 @@ class PostResource extends Resource
                 Tab::make('Publish & SEO')->icon('heroicon-o-globe-alt')->schema([
                     DateTimePicker::make('published_at')->label('Article publication date')->seconds(false)->helperText('Displayed with the article; this is not an automatic publishing schedule.'),
                     ContentFields::publishing(),ContentFields::seo(),
-                    Section::make('Website address')->schema([ContentFields::slug()->helperText('Automatically generated from the title. Existing links are protected.')])->collapsed(),
+                    Section::make('Website address')->schema([
+                        TextInput::make('website_address')->label('Website address (automatic)')->readOnly()->dehydrated(false)
+                            ->afterStateHydrated(fn(TextInput $component,?Post $record)=>$component->state($record?route('post.show',$record->slug):null))
+                            ->helperText('Existing addresses stay the same when an article is renamed.'),
+                    ])->visibleOn('edit')->collapsed(),
                     Section::make('Source and attribution')->schema([
                         TextInput::make('source_url')->label('Original published article URL')->url(),
                         TextInput::make('source_attribution')->label('Contributor or credit')->maxLength(255),

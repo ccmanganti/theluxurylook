@@ -17,6 +17,8 @@
 .fi-body .fi-sidebar-group-label{font-size:.74rem}
 .fi-body .fi-sidebar-nav{gap:.85rem}
 .fi-body .fi-tabs{max-width:100%;overflow-x:auto;scrollbar-width:thin}
+.fi-body .fi-ta-ctn{max-width:100%}
+.fi-body .fi-main-ctn{min-width:0}
 .fi-body .tll-gallery-upload .filepond--item{width:calc(20% - .5rem)}
 .fi-body .tll-studio-home{color:var(--tll-ink);display:grid;gap:1rem;font-size:.875rem;min-width:0}
 .tll-studio-welcome,.tll-studio-counts,.tll-studio-card,.tll-studio-task{border:1px solid var(--tll-line);border-radius:.8rem;background:var(--tll-paper)}
