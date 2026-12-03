@@ -19,13 +19,13 @@ class CaseStudyResource extends Resource
     public static function table(Table $table): Table
     {
         return $table->columns([
-            ImageColumn::make('hero_url')->label('Cover')->square(),
-            TextColumn::make('title')->label('Project')->searchable(['title','slug','preview_title'])->sortable()->wrap(),
-            TextColumn::make('category.title')->label('Category')->wrap(),
-            TextColumn::make('case_study_type')->label('Study type')->placeholder('Not selected')->wrap(),
+            ImageColumn::make('hero_url')->label('Cover')->square()->imageSize(48),
+            TextColumn::make('title')->label('Project')->searchable(['title','slug','preview_title'])->sortable()->description(fn(Project $record)=>$record->category?->title)->wrap(),
+            TextColumn::make('category.title')->label('Category')->toggleable(isToggledHiddenByDefault:true),
+            TextColumn::make('case_study_type')->label('Study type')->placeholder('Not selected')->toggleable(isToggledHiddenByDefault:true),
             TextColumn::make('case_study_status')->label('Progress')->badge()->color(fn(string $state)=>match($state){'Outcomes verified'=>'success','In progress'=>'warning',default=>'gray'}),
-            IconColumn::make('builder_featured')->label('Builder feature')->boolean(),
-            TextColumn::make('updated_at')->since()->sortable(),
+            IconColumn::make('builder_featured')->label('Builder feature')->boolean()->toggleable(isToggledHiddenByDefault:true),
+            TextColumn::make('updated_at')->since()->sortable()->toggleable(isToggledHiddenByDefault:true),
         ])->filters([
             SelectFilter::make('portfolio_category_id')->label('Category')->relationship('category','title'),
             Filter::make('started')->label('Case study started')->query(fn(Builder $query)=>$query->where(fn(Builder $q)=>$q->whereNotNull('project_brief')->orWhereNotNull('design_approach')->orWhereNotNull('scope_of_work')->orWhereNotNull('result_statement'))),
@@ -33,7 +33,7 @@ class CaseStudyResource extends Resource
         ])->recordUrl(fn(Project $record)=>ProjectResource::getUrl('case-study',['record'=>$record]))->recordActions([
             Action::make('editCaseStudy')->label('Edit case study')->icon('heroicon-o-pencil-square')->url(fn(Project $record)=>ProjectResource::getUrl('case-study',['record'=>$record])),
             Action::make('preview')->label('Preview')->icon('heroicon-o-eye')->url(fn(Project $record)=>route('cms.preview.project',$record))->openUrlInNewTab(),
-        ])->defaultSort('updated_at','desc')->defaultPaginationPageOption(25);
+        ])->modifyQueryUsing(fn(Builder $query)=>$query->with('category'))->paginated([10,25,50])->defaultSort('updated_at','desc')->defaultPaginationPageOption(10);
     }
     public static function getPages(): array {return ['index'=>ListCaseStudies::route('/')];}
 }

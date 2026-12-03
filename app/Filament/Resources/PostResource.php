@@ -26,7 +26,7 @@ class PostResource extends Resource
         return $schema->components([
             Tabs::make('Article workspace')->tabs([
                 Tab::make('Write article')->icon('heroicon-o-pencil-square')->schema([
-                    ContentFields::title()->label('Article title')->columnSpanFull(),ContentFields::slug()->columnSpanFull(),
+                    ContentFields::title()->label('Article title')->columnSpanFull(),
                     Select::make('category')->label('Topic')->options(static::categories())->searchable()->required(),
                     TextInput::make('author_name')->label('Author name')->maxLength(250),
                     Textarea::make('excerpt')->label('Short summary')->rows(3)->columnSpanFull()->helperText('Appears in the Journal listing.'),
@@ -41,6 +41,7 @@ class PostResource extends Resource
                 Tab::make('Publish & SEO')->icon('heroicon-o-globe-alt')->schema([
                     DateTimePicker::make('published_at')->label('Article publication date')->seconds(false)->helperText('Displayed with the article; this is not an automatic publishing schedule.'),
                     ContentFields::publishing(),ContentFields::seo(),
+                    Section::make('Website address')->schema([ContentFields::slug()->helperText('Automatically generated from the title. Existing links are protected.')])->collapsed(),
                     Section::make('Source and attribution')->schema([
                         TextInput::make('source_url')->label('Original published article URL')->url(),
                         TextInput::make('source_attribution')->label('Contributor or credit')->maxLength(255),
@@ -52,12 +53,12 @@ class PostResource extends Resource
     public static function table(Table $table): Table
     {
         return $table->columns([
-            ImageColumn::make('hero_url')->label('Cover')->square(),
+            ImageColumn::make('hero_url')->label('Cover')->square()->imageSize(48),
             TextColumn::make('title')->label('Article')->searchable(['title','slug','excerpt'])->sortable()->wrap(),
             TextColumn::make('category')->label('Topic')->badge(),
             TextColumn::make('publication_status')->label('Status')->badge()->color(fn(string $state)=>match($state){'Approved'=>'success','Needs review'=>'warning',default=>'gray'}),
             TextColumn::make('published_at')->label('Article date')->date()->sortable()->placeholder('Not set'),
-            TextColumn::make('updated_at')->label('Updated')->since()->sortable(),
+            TextColumn::make('updated_at')->label('Updated')->since()->sortable()->toggleable(isToggledHiddenByDefault:true),
         ])->filters([
             SelectFilter::make('category')->label('Topic')->options(static::categories()),
             TernaryFilter::make('is_published')->label('Website visibility')->trueLabel('Visible')->falseLabel('Draft / hidden'),
@@ -65,7 +66,7 @@ class PostResource extends Resource
         ])->recordActions([
             EditAction::make()->label('Edit article'),
             Action::make('preview')->label('Preview')->icon('heroicon-o-eye')->url(fn(Post $record)=>route('cms.preview.post',$record))->openUrlInNewTab(),
-        ])->defaultSort('updated_at','desc')->defaultPaginationPageOption(25);
+        ])->paginated([10,25,50])->defaultSort('updated_at','desc')->defaultPaginationPageOption(10);
     }
     public static function getPages(): array {return ['index'=>Pages\ListBlogArticles::route('/'),'create'=>Pages\CreatePost::route('/create'),'edit'=>Pages\EditPost::route('/{record}/edit')];}
 }

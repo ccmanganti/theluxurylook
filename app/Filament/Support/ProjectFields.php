@@ -8,7 +8,7 @@ final class ProjectFields
 {
     public static function details(): array
     {
-        return [
+        $sections=[
             Section::make('Project information')->description('The details visitors see before opening the gallery.')->schema([
                 TextInput::make('title')->label('Project name')->required()->maxLength(250)
                     ->helperText('Your website address is generated automatically when you create a project. You do not need to enter a URL.'),
@@ -31,10 +31,11 @@ final class ProjectFields
                 TextInput::make('preview_title')->label('Temporary review title')->maxLength(250)->helperText('Visible only for unapproved projects before launch.'),
             ])->collapsed()->columnSpanFull(),
         ];
+        return Workspace::tabs(['Overview'=>[$sections[0]],'Publishing'=>[$sections[1],$sections[2]],'Advanced'=>[$sections[3],$sections[4]]]);
     }
     public static function photos(): array
     {
-        return [
+        $sections=[
             Section::make('Cover photograph')->description('The first image on the project page and its portfolio card. An upload takes priority over an imported link.')->schema([
                 ContentFields::photo('cover_upload','projects/covers','Choose or replace cover'),
                 TextInput::make('cover_image')->label('Existing image URL (optional)')->url(),
@@ -42,27 +43,30 @@ final class ProjectFields
             ])->columns(2)->columnSpanFull(),
             Section::make('Gallery photographs')->description('Drop multiple photos into the first box. Wait until the uploads finish, then click Save changes. Drag photos to arrange them.')->schema([
                 ContentFields::imageUpload('gallery_uploads','projects/gallery','Upload gallery photos')->multiple()
-                    ->maxFiles(100)->appendFiles()->reorderable()->panelLayout('grid')->imagePreviewHeight('150')->columnSpanFull()
-                    ->helperText('Select multiple JPG, PNG or WebP photos at once (up to 100 bulk photos per project, 30 MB each). They upload one at a time for reliability. Large photos are automatically resized without cropping. Individually described photos in the section below appear before bulk uploads.'),
+                    ->maxFiles(100)->appendFiles()->reorderable()->panelLayout('grid')->imagePreviewHeight('116')->extraAttributes(['class'=>'tll-gallery-upload'])->columnSpanFull()
+                    ->helperText('JPG, PNG or WebP · Up to 100 photos, 30 MB each · Automatically resized. Wait for uploads to finish before saving.'),
+            ])->columnSpanFull(),
+            Section::make('Photos with captions and original links')->description('Individually described photos display before bulk uploads. Expand an item to edit it.')->schema([
                 Repeater::make('gallery')->label('Individual photos with captions or existing URLs')->defaultItems(0)->schema([
                     ContentFields::photo('upload','projects/gallery')->requiredWithout('url'),
                     TextInput::make('url')->label('Or use an existing photo URL')->url()->requiredWithout('upload'),
                     TextInput::make('alt')->label('Image description (alt text)')->maxLength(250),
                     TextInput::make('caption')->label('Optional visible caption')->maxLength(250),
                 ])->columns(2)->reorderable()->collapsible()->itemLabel(fn(array $state):?string=>$state['caption']??$state['alt']??null)->addActionLabel('Add photograph')->columnSpanFull()->collapsed(),
-                Toggle::make('hide_preview_gallery')->label('Do not show temporary review photos')->helperText('Turn on to leave an empty gallery empty rather than displaying temporary imagery.'),
             ])->columnSpanFull(),
             Section::make('Temporary review imagery')->description('Illustrative photos are not verified client work and are never shown after launch.')->schema([
+                Toggle::make('hide_preview_gallery')->label('Hide temporary review photos')->helperText('Leave an empty gallery empty instead of displaying illustrative images.'),
                 TextInput::make('preview_cover_image')->label('Temporary cover URL')->url(),
                 Repeater::make('preview_gallery')->label('Temporary gallery')->defaultItems(0)->schema([
                     TextInput::make('url')->label('Image URL')->url()->required(),TextInput::make('alt')->label('Description')->maxLength(250),
                 ])->columns(2)->reorderable()->collapsible()->columnSpanFull(),
             ])->collapsed()->columnSpanFull(),
         ];
+        return Workspace::tabs(['Gallery'=>[$sections[1]],'Cover'=>[$sections[0]],'Captions & links'=>[$sections[2]],'Review imagery'=>[$sections[3]]]);
     }
     public static function caseStudy(): array
     {
-        return [
+        $sections=[
             Section::make('The story behind the project')->description('Explain the challenge, design decisions and scope in simple language.')->schema([
                 Select::make('case_study_type')->label('Case study type')->options([
                     'Residential design'=>'Residential design','Interior design / renovation'=>'Renovation / design','Luxury home staging'=>'Luxury home staging',
@@ -82,7 +86,7 @@ final class ProjectFields
                     TextInput::make('after_url')->label('Or after photo URL')->url()->helperText('Choose a matching after photo. Older imported pairs can use the corresponding approved gallery photo.'),
                     TextInput::make('alt')->label('Describe the room or view')->maxLength(250),
                     TextInput::make('caption')->label('Optional comparison caption')->maxLength(250),
-                ])->columns(2)->reorderable()->collapsible()->addActionLabel('Add before / after pair')->columnSpanFull(),
+                ])->columns(2)->reorderable()->collapsible()->addActionLabel('Add before / after pair')->columnSpanFull()->collapsed(),
             ])->columnSpanFull(),
             Section::make('Results and client feedback')->description('Only verified outcomes and permissioned testimonials appear on the website.')->schema([
                 Textarea::make('result_statement')->label('Outcome or transformation')->rows(4)->columnSpanFull(),
@@ -90,11 +94,12 @@ final class ProjectFields
                     TextInput::make('label')->label('What was measured')->required()->maxLength(100),
                     TextInput::make('value')->label('Verified value')->required()->maxLength(90),
                     TextInput::make('source')->label('Evidence / source')->maxLength(255),
-                ])->columns(3)->reorderable()->collapsible()->addActionLabel('Add result')->columnSpanFull(),
+                ])->columns(3)->reorderable()->collapsible()->addActionLabel('Add result')->columnSpanFull()->collapsed(),
                 Textarea::make('client_quote')->label('Client feedback (with permission)')->rows(3)->columnSpanFull(),
                 TextInput::make('quote_attribution')->label('Approved quote attribution')->maxLength(255),
                 Toggle::make('results_verified')->label('Results and testimonial approved for display')->default(false),
             ])->columns(2)->columnSpanFull(),
         ];
+        return Workspace::tabs(['Story'=>[$sections[0]],'Before & after'=>[$sections[1]],'Results'=>[$sections[2]]]);
     }
 }

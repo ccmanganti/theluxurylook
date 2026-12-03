@@ -1,19 +1,31 @@
 <?php
 namespace App\Filament\Widgets;
-use App\Filament\Resources\{CaseStudyResource,PortfolioCategoryResource,PostResource,ProjectResource};
-use App\Models\{PortfolioCategory,Post,Project};
-use Filament\Widgets\StatsOverviewWidget;
-use Filament\Widgets\StatsOverviewWidget\Stat;
-class ContentOverview extends StatsOverviewWidget
+use App\Filament\Resources\{CaseStudyResource,InquiryResource,PortfolioCategoryResource,PostResource,ProjectResource,PageResource,ServiceResource};
+use App\Models\{Inquiry,Post,Project};
+use Filament\Widgets\Widget;
+
+class ContentOverview extends Widget
 {
-    protected function getStats(): array
+    protected string $view='filament.widgets.content-overview';
+    protected int|string|array $columnSpan='full';
+    protected static ?bool $isLazyLoaded=false;
+
+    protected function getViewData(): array
     {
-        $approved=Project::where('is_published',true)->where('content_verified',true)->count();
         return [
-            Stat::make('Portfolio projects',Project::count())->description($approved.' approved for launch · Manage details and photos')->icon('heroicon-o-photo')->url(ProjectResource::getUrl('index')),
-            Stat::make('Case studies',Project::whereNotNull('project_brief')->count())->description('Projects with a client brief · Write the design story')->icon('heroicon-o-document-text')->url(CaseStudyResource::getUrl('index')),
-            Stat::make('Journal articles',Post::count())->description(Post::where('is_published',false)->count().' drafts · Write and publish stories')->icon('heroicon-o-book-open')->url(PostResource::getUrl('index')),
-            Stat::make('Portfolio categories',PortfolioCategory::count())->description('Organize projects and category covers')->icon('heroicon-o-folder-open')->url(PortfolioCategoryResource::getUrl('index')),
+            'projects'=>Project::count(),'articles'=>Post::count(),
+            'drafts'=>Project::where('is_published',false)->count(),
+            'inquiries'=>Inquiry::where('status','new')->count(),
+            'links'=>[
+                'projects'=>ProjectResource::getUrl('index'),'newProject'=>ProjectResource::getUrl('create'),
+                'studies'=>CaseStudyResource::getUrl('index'),'articles'=>PostResource::getUrl('index'),
+                'newArticle'=>PostResource::getUrl('create'),'categories'=>PortfolioCategoryResource::getUrl('index'),
+                'inquiries'=>InquiryResource::getUrl('index'),'pages'=>PageResource::getUrl('index'),'services'=>ServiceResource::getUrl('index'),
+            ],
+            'recent'=>Project::query()->orderByDesc('updated_at')->limit(4)->get()->map(fn(Project $p)=>[
+                'title'=>$p->title,'status'=>$p->publication_status,'url'=>ProjectResource::getUrl('edit',['record'=>$p]),
+                'photos'=>ProjectResource::getUrl('photos',['record'=>$p]),
+            ]),
         ];
     }
 }

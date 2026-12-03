@@ -4,7 +4,7 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\ProjectResource\Pages;
 use App\Filament\Support\ProjectFields;
 use App\Models\Project;
-use Filament\Actions\{Action,EditAction,DeleteAction,RestoreAction};
+use Filament\Actions\{Action,ActionGroup,EditAction,DeleteAction,RestoreAction};
 use Filament\Pages\Enums\SubNavigationPosition;
 use Filament\Resources\Pages\Page;
 use Filament\Resources\Resource;
@@ -28,13 +28,13 @@ class ProjectResource extends Resource
     public static function table(Table $table): Table
     {
         return $table->columns([
-            ImageColumn::make('hero_url')->label('Cover')->square(),
-            TextColumn::make('title')->label('Project')->searchable(['title','preview_title','slug','location'])->sortable()->description(fn(Project $record):?string=>$record->location?:$record->preview_title)->wrap(),
-            TextColumn::make('category.title')->label('Category')->sortable()->wrap(),
-            TextColumn::make('approved_photo_count')->label('Gallery photos')->state(fn(Project $record):int=>count($record->approved_gallery_items))->badge()->color(fn($state)=>$state>0?'success':'gray'),
+            ImageColumn::make('hero_url')->label('Cover')->square()->imageSize(48),
+            TextColumn::make('title')->label('Project')->searchable(['title','preview_title','slug','location'])->sortable()->description(fn(Project $record):?string=>collect([$record->category?->title,$record->location])->filter()->implode(' · ') ?: null)->wrap(),
+            TextColumn::make('category.title')->label('Category')->sortable()->toggleable(isToggledHiddenByDefault:true),
+            TextColumn::make('approved_photo_count')->label('Photos')->state(fn(Project $record):int=>count($record->approved_gallery_items))->badge()->color(fn($state)=>$state>0?'success':'gray'),
             TextColumn::make('publication_status')->label('Status')->badge()->color(fn(string $state):string=>match($state){'Approved'=>'success','Needs review'=>'warning',default=>'gray'}),
             IconColumn::make('featured')->label('Homepage')->boolean()->toggleable(isToggledHiddenByDefault:true),
-            TextColumn::make('updated_at')->label('Updated')->since()->sortable()->toggleable(),
+            TextColumn::make('updated_at')->label('Updated')->since()->sortable()->toggleable(isToggledHiddenByDefault:true),
         ])->filters([
             SelectFilter::make('portfolio_category_id')->label('Category')->relationship('category','title'),
             TernaryFilter::make('is_published')->label('Website visibility')->trueLabel('Visible')->falseLabel('Draft / hidden'),
@@ -42,13 +42,16 @@ class ProjectResource extends Resource
             TernaryFilter::make('featured')->label('Homepage feature'),
             TrashedFilter::make()->label('Deleted projects'),
         ])->recordActions([
-            EditAction::make()->label('Details')->visible(fn(Project $record)=>!$record->trashed()),
+            EditAction::make()->label('Edit')->visible(fn(Project $record)=>!$record->trashed()),
             Action::make('photos')->label('Photos')->icon('heroicon-o-camera')->url(fn(Project $record)=>static::getUrl('photos',['record'=>$record]))->visible(fn(Project $record)=>!$record->trashed()),
+            ActionGroup::make([
             Action::make('caseStudy')->label('Case study')->icon('heroicon-o-document-text')->url(fn(Project $record)=>static::getUrl('case-study',['record'=>$record]))->visible(fn(Project $record)=>!$record->trashed()),
             Action::make('preview')->label('Preview')->icon('heroicon-o-eye')->url(fn(Project $record)=>route('cms.preview.project',$record))->openUrlInNewTab()->visible(fn(Project $record)=>!$record->trashed()),
             static::deleteProjectAction(),
+            ])->label('More actions')->icon('heroicon-m-ellipsis-horizontal')->tooltip('Case study, preview or delete')->visible(fn(Project $record)=>!$record->trashed()),
             RestoreAction::make()->label('Restore project')->visible(fn(Project $record)=>$record->trashed()),
-        ])->defaultSort('updated_at','desc')->defaultPaginationPageOption(25);
+        ])->recordUrl(fn(Project $record)=>$record->trashed()?null:static::getUrl('edit',['record'=>$record]))
+            ->modifyQueryUsing(fn(Builder $query)=>$query->with('category'))->paginated([10,25,50])->defaultSort('updated_at','desc')->defaultPaginationPageOption(10);
     }
     public static function deleteProjectAction(): DeleteAction
     {

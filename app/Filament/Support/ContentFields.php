@@ -47,11 +47,11 @@ final class ContentFields
     }
     public static function publishing(): Section
     {
-        return Section::make('Publication status')->description('Save unpublished content as a draft. Published but unapproved items are visible on the migration review site only; production also requires approval.')->schema([
-            Toggle::make('is_published')->label('Show on website')->default(false)->helperText('Turn off to hide this content without deleting its record.'),
-            Toggle::make('content_verified')->label('Content and image rights approved')->default(false)->helperText('Approve only after reviewing text, ownership, client permissions and factual claims.'),
-            Toggle::make('seo_noindex')->label('Exclude from search engines')->helperText('Keep enabled if the page should be visible but not indexed.'),
-        ])->columns(1);
+        return Section::make('Visibility')->description('Choose whether visitors can see this item. Approval is also required for production.')->schema([
+            Toggle::make('is_published')->label('Show on website')->default(false)->helperText('Off = draft or hidden.'),
+            Toggle::make('content_verified')->label('Content and image rights approved')->default(false)->helperText('Review copy, image rights and factual claims first.'),
+            Toggle::make('seo_noindex')->label('Exclude from search engines')->helperText('Optional search-engine exclusion.'),
+        ])->columns(2);
     }
     public static function seo(): Section
     {

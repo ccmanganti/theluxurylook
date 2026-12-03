@@ -23,9 +23,17 @@ class AdminPanelProvider extends PanelProvider
         return $panel
             ->default()->id('admin')->path('admin')->login()
             ->brandName('The Luxury Look | Studio CMS')
-            ->colors(['primary' => Color::Amber])
+            ->colors(['primary' => Color::hex('#746044')])
+            ->unsavedChangesAlerts()
+            ->renderHook('panels::head.end',fn()=>view('filament.studio-style'))
             ->sidebarCollapsibleOnDesktop()
-            ->navigationGroups(['Portfolio & case studies','Journal'])
+            ->navigationGroups([
+                \Filament\Navigation\NavigationGroup::make()->label('Portfolio & case studies'),
+                \Filament\Navigation\NavigationGroup::make()->label('Journal'),
+                \Filament\Navigation\NavigationGroup::make()->label('Website')->collapsed(),
+                \Filament\Navigation\NavigationGroup::make()->label('Client inquiries'),
+                \Filament\Navigation\NavigationGroup::make()->label('Technical settings')->collapsed(),
+            ])
             ->widgets([\App\Filament\Widgets\ContentOverview::class])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
             ->pages([Dashboard::class])
