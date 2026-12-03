@@ -62,7 +62,7 @@ class DatabaseSeeder extends Seeder
         foreach ($portfolio['projects'] as $p) {
             $categorySlug=$p['category_slug']; unset($p['category_slug']);
             $p['portfolio_category_id']=PortfolioCategory::where('slug',$categorySlug)->value('id');
-            Project::firstOrCreate(['slug'=>$p['slug']], $p);
+            Project::withTrashed()->firstOrCreate(['slug'=>$p['slug']], $p);
         }
         foreach (array_merge($catalog,$extra) as $url) {
             if (!str_starts_with($url['path'],'/blog/')) continue;

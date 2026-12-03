@@ -48,7 +48,11 @@ class PortfolioEditorFeedbackTest extends TestCase
         $this->get($path)->assertNotFound();
         $this->get('/sitemap.xml')->assertDontSee($path);
         $this->assertNotNull(Project::withTrashed()->find($project->id));
-        $project->restore();
+        $deleted=Project::withTrashed()->findOrFail($project->id);
+        $this->assertTrue($deleted->trashed());
+        Livewire::test(ListProjects::class)->filterTable('trashed',true)
+            ->callAction(TestAction::make('restore')->table($deleted))->assertHasNoActionErrors();
+        $this->assertFalse(Project::withTrashed()->findOrFail($project->id)->trashed());
         $this->get($path)->assertOk();
     }
     public function test_gallery_accepts_more_than_four_and_preserves_upload_order(): void
