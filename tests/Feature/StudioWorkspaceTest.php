@@ -10,6 +10,13 @@ use Tests\TestCase;
 class StudioWorkspaceTest extends TestCase
 {
     use RefreshDatabase;
+    public function test_login_serves_new_theme_and_private_cache_policy(): void
+    {
+        $this->get('/admin/login')->assertOk()->assertHeader('X-TLL-CMS-Release',\App\Support\StudioRelease::VERSION)
+            ->assertSee('tll-studio-compact-style')->assertSee(\App\Support\StudioRelease::VERSION);
+        $response=$this->get('/admin/login');
+        $this->assertStringContainsString('no-store',$response->headers->get('Cache-Control'));
+    }
     public function test_article_creation_no_longer_requires_a_url(): void
     {
         $this->actingAs(User::create(['name'=>'Studio editor','email'=>'article-test@example.test','password'=>'test-password','is_admin'=>true]));

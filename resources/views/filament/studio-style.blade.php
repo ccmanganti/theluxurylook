@@ -1,8 +1,17 @@
-<style>
+<meta name="tll-cms-release" content="{{ \App\Support\StudioRelease::VERSION }}">
+<style id="tll-studio-compact-style">
 /* Studio panel only; retain native Filament keyboard and form controls. */
 .fi-body{--tll-ink:#242d27;--tll-muted:#6c746e;--tll-line:#e4e2dc;--tll-paper:#fff;--tll-soft:#f6f5f1;--tll-accent:#62513b;--tll-accent-bg:#eae4d8}
 .dark .fi-body,.fi-body.dark{--tll-ink:#e9e8e2;--tll-muted:#b2b8af;--tll-line:#41463f;--tll-paper:#242a25;--tll-soft:#1c211d;--tll-accent:#e3d1b3;--tll-accent-bg:#453e32}
 .fi-body .fi-main{max-width:94rem}
+.fi-body .fi-sc-section-header{padding:1rem 1.1rem}
+.fi-body .fi-sc-section-content{padding:1rem 1.1rem}
+.fi-body .fi-sc-section-header-heading{font-size:.95rem;font-weight:650}
+.fi-body .fi-sc-section-header-description{font-size:.78rem;line-height:1.45}
+.fi-body .fi-sc-tabs{max-width:100%;min-width:0}
+.fi-body .fi-sc-tabs-header{overflow-x:auto;scrollbar-width:thin}
+.fi-body .fi-sc-tabs-tab{white-space:nowrap}
+.tll-release-label{display:block;font-size:.7rem;color:var(--tll-muted);margin-top:.4rem;letter-spacing:.015em}
 .fi-body .fi-header{gap:.75rem}
 .fi-body .fi-header-heading{font-size:clamp(1.35rem,2.3vw,1.85rem);line-height:1.25;letter-spacing:-.025em}
 .fi-body .fi-header-subheading{font-size:.84rem;line-height:1.5}
@@ -16,7 +25,7 @@
 .fi-body .fi-sidebar-item-label{font-size:.84rem}
 .fi-body .fi-sidebar-group-label{font-size:.74rem}
 .fi-body .fi-sidebar-nav{gap:.85rem}
-.fi-body .fi-tabs{max-width:100%;overflow-x:auto;scrollbar-width:thin}
+.fi-body .fi-tabs{max-width:100%;min-width:0}
 .fi-body .fi-ta-ctn{max-width:100%}
 .fi-body .fi-main-ctn{min-width:0}
 .fi-body .tll-gallery-upload .filepond--item{width:calc(20% - .5rem)}

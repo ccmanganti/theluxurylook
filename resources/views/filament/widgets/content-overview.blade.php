@@ -3,7 +3,8 @@
         <section class="tll-studio-welcome">
             <div><span class="tll-eyebrow">THE LUXURY LOOK / STUDIO</span>
                 <h2>What would you like to work on?</h2>
-                <p>Manage the website without changing its design or code.</p></div>
+                <p>Manage the website without changing its design or code.</p>
+                <span class="tll-release-label">Compact workspace · {{ \App\Support\StudioRelease::VERSION }}</span></div>
             <a class="tll-visit-site" href="{{ route('home') }}" target="_blank" rel="noopener">View website ↗</a>
         </section>
         <div class="tll-studio-counts" aria-label="Content at a glance">

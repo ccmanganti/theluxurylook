@@ -29,6 +29,7 @@ jobs:
           python3 scripts/check_journal_media.py
           node --check public/assets/interface.js
           node --check scripts/test_interface_browser.cjs
+          bash -n scripts/update_hostinger_editor.sh
       - name: Prepare app
         run: |
           cp .env.example .env
@@ -66,3 +67,18 @@ jobs:
           name: studio-cms-screenshots
           path: studio-screenshots/
           if-no-files-found: ignore
+
+      - name: Read deployed Hostinger CMS release (diagnostic only)
+        if: always()
+        continue-on-error: true
+        run: |
+          headers=$(mktemp)
+          body=$(mktemp)
+          trap 'rm -f "$headers" "$body"' EXIT
+          if curl -fsS --connect-timeout 8 --max-time 20 -H 'Cache-Control: no-cache' -D "$headers" -o "$body" "https://united-chocolate-hamster-06.hostingersite.com/admin/login?release-check=${GITHUB_RUN_ID}"; then
+            actual=$(awk 'tolower($1)=="x-tll-cms-release:" {gsub("\r","",$2);print $2}' "$headers" | tail -1)
+            printf 'Hostinger served CMS release: %s\n' "${actual:-missing (older release or stripped header)}"
+            if grep -Fq 'tll-studio-home' "$body"; then echo 'Compact theme CSS is present.'; else echo 'Compact theme CSS is absent.'; fi
+          else
+            echo 'Hostinger login could not be reached from the CI runner.'
+          fi
