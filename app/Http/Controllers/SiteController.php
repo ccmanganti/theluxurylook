@@ -347,6 +347,9 @@ class SiteController extends Controller
     {
         // Only true canonical 200 URLs. Do not publish drafts, retired URLs or redirects.
         $paths=LegacyUrl::where('status','ready')->orderBy('path')->pluck('path')->all();
+        // A deleted or hidden project cannot remain in the canonical sitemap.
+        $visibleProjects=Project::visibleOnSite()->where('seo_noindex',false)->pluck('slug')->map(fn($slug)=>'/portfolios/'.$slug)->flip();
+        $paths=array_values(array_filter($paths,fn($path)=>!str_starts_with($path,'/portfolios/')||$visibleProjects->has($path)));
         // Only include these new service destinations after both launch and indexing approval.
         if (config('site.launch_ready') && config('site.index_new_pages')) {
             $servicePaths = Service::visibleOnSite()->get()

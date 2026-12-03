@@ -10,7 +10,12 @@ final class ProjectFields
     {
         return [
             Section::make('Project information')->description('The details visitors see before opening the gallery.')->schema([
-                ContentFields::title()->label('Project name'),ContentFields::slug(),
+                TextInput::make('title')->label('Project name')->required()->maxLength(250)
+                    ->helperText('Your website address is generated automatically when you create a project. You do not need to enter a URL.'),
+                TextInput::make('website_address')->label('Website address (automatic)')->readOnly()->dehydrated(false)
+                    ->afterStateHydrated(function(TextInput $component,?\App\Models\Project $record):void{
+                        $component->state($record?route('project.show',$record->slug):null);
+                    })->visibleOn('edit')->helperText('Copy this address to share the project. Existing website addresses never change when you rename a project.'),
                 Select::make('portfolio_category_id')->label('Portfolio category')->relationship('category','title')->searchable()->preload()->required(),
                 TextInput::make('location')->label('Project location')->maxLength(250),
                 Textarea::make('summary')->label('Short introduction')->rows(3)->columnSpanFull(),
@@ -35,16 +40,16 @@ final class ProjectFields
                 TextInput::make('cover_image')->label('Existing image URL (optional)')->url(),
                 TextInput::make('seo_image_alt')->label('Describe the cover photo')->maxLength(250)->columnSpanFull(),
             ])->columns(2)->columnSpanFull(),
-            Section::make('Gallery photographs')->description('Add, replace, remove or drag photos into the order visitors should see them.')->schema([
-                Repeater::make('gallery')->label('Ordered gallery')->defaultItems(0)->schema([
+            Section::make('Gallery photographs')->description('Drop multiple photos into the first box. Wait until the uploads finish, then click Save changes. Drag photos to arrange them.')->schema([
+                ContentFields::imageUpload('gallery_uploads','projects/gallery','Upload gallery photos')->multiple()
+                    ->maxFiles(100)->appendFiles()->reorderable()->panelLayout('grid')->imagePreviewHeight('150')->columnSpanFull()
+                    ->helperText('Select multiple JPG, PNG or WebP photos at once (up to 100 bulk photos per project, 30 MB each). They upload one at a time for reliability. Large photos are automatically resized without cropping. Individually described photos in the section below appear before bulk uploads.'),
+                Repeater::make('gallery')->label('Individual photos with captions or existing URLs')->defaultItems(0)->schema([
                     ContentFields::photo('upload','projects/gallery')->requiredWithout('url'),
                     TextInput::make('url')->label('Or use an existing photo URL')->url()->requiredWithout('upload'),
                     TextInput::make('alt')->label('Image description (alt text)')->maxLength(250),
                     TextInput::make('caption')->label('Optional visible caption')->maxLength(250),
-                ])->columns(2)->reorderable()->collapsible()->itemLabel(fn(array $state):?string=>$state['caption']??$state['alt']??null)->addActionLabel('Add photograph')->columnSpanFull(),
-                FileUpload::make('gallery_uploads')->label('Additional / bulk-upload photos')->disk('public')->visibility('public')->directory('projects/gallery')->multiple()
-                    ->image()->acceptedFileTypes(['image/jpeg','image/png','image/webp'])->maxSize(10240)->reorderable()->imagePreviewHeight('120')->columnSpanFull()
-                    ->helperText('Drag multiple files here. They display after individually described photos. Existing bulk uploads are preserved.'),
+                ])->columns(2)->reorderable()->collapsible()->itemLabel(fn(array $state):?string=>$state['caption']??$state['alt']??null)->addActionLabel('Add photograph')->columnSpanFull()->collapsed(),
                 Toggle::make('hide_preview_gallery')->label('Do not show temporary review photos')->helperText('Turn on to leave an empty gallery empty rather than displaying temporary imagery.'),
             ])->columnSpanFull(),
             Section::make('Temporary review imagery')->description('Illustrative photos are not verified client work and are never shown after launch.')->schema([

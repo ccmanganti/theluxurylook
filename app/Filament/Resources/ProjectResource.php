@@ -4,14 +4,16 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\ProjectResource\Pages;
 use App\Filament\Support\ProjectFields;
 use App\Models\Project;
-use Filament\Actions\{Action,EditAction};
+use Filament\Actions\{Action,EditAction,DeleteAction,RestoreAction};
 use Filament\Pages\Enums\SubNavigationPosition;
 use Filament\Resources\Pages\Page;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Table;
 use Filament\Tables\Columns\{ImageColumn,TextColumn,IconColumn};
-use Filament\Tables\Filters\{SelectFilter,TernaryFilter};
+use Filament\Tables\Filters\{SelectFilter,TernaryFilter,TrashedFilter};
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class ProjectResource extends Resource
 {
@@ -38,12 +40,25 @@ class ProjectResource extends Resource
             TernaryFilter::make('is_published')->label('Website visibility')->trueLabel('Visible')->falseLabel('Draft / hidden'),
             TernaryFilter::make('content_verified')->label('Content approved'),
             TernaryFilter::make('featured')->label('Homepage feature'),
+            TrashedFilter::make()->label('Deleted projects'),
         ])->recordActions([
-            EditAction::make()->label('Details'),
-            Action::make('photos')->label('Photos')->icon('heroicon-o-camera')->url(fn(Project $record)=>static::getUrl('photos',['record'=>$record])),
-            Action::make('caseStudy')->label('Case study')->icon('heroicon-o-document-text')->url(fn(Project $record)=>static::getUrl('case-study',['record'=>$record])),
-            Action::make('preview')->label('Preview')->icon('heroicon-o-eye')->url(fn(Project $record)=>route('cms.preview.project',$record))->openUrlInNewTab(),
+            EditAction::make()->label('Details')->visible(fn(Project $record)=>!$record->trashed()),
+            Action::make('photos')->label('Photos')->icon('heroicon-o-camera')->url(fn(Project $record)=>static::getUrl('photos',['record'=>$record]))->visible(fn(Project $record)=>!$record->trashed()),
+            Action::make('caseStudy')->label('Case study')->icon('heroicon-o-document-text')->url(fn(Project $record)=>static::getUrl('case-study',['record'=>$record]))->visible(fn(Project $record)=>!$record->trashed()),
+            Action::make('preview')->label('Preview')->icon('heroicon-o-eye')->url(fn(Project $record)=>route('cms.preview.project',$record))->openUrlInNewTab()->visible(fn(Project $record)=>!$record->trashed()),
+            static::deleteProjectAction(),
+            RestoreAction::make()->label('Restore project')->visible(fn(Project $record)=>$record->trashed()),
         ])->defaultSort('updated_at','desc')->defaultPaginationPageOption(25);
+    }
+    public static function deleteProjectAction(): DeleteAction
+    {
+        return DeleteAction::make()->label('Delete project')->modalHeading('Delete this portfolio project?')
+            ->modalDescription('This removes the project from the website and active project list. Its content, photos and URL are retained, and you can restore it using the Deleted projects filter.')
+            ->modalSubmitActionLabel('Delete project')->successNotificationTitle('Project deleted. You can restore it from Deleted projects.');
+    }
+    public static function getRecordRouteBindingEloquentQuery(): Builder
+    {
+        return parent::getRecordRouteBindingEloquentQuery()->withoutGlobalScopes([SoftDeletingScope::class]);
     }
     public static function getRecordSubNavigation(Page $page): array
     {return $page->generateNavigationItems([Pages\EditProject::class,Pages\EditProjectPhotos::class,Pages\EditProjectCaseStudy::class]);}

@@ -76,3 +76,6 @@ Verified December 3, 2026 (Asia/Manila):
 Administrator creation is pending the owner's private password entry. No
 default password was created. Authenticated editing, upload and private-preview
 browser checks remain pending until the administrator exists.
+
+## Editor feedback release
+The initial deployment script is not an upgrade mechanism. For the editor-feedback update, use the dedicated scripts/update_hostinger_editor.sh with the reviewed commit hash. It verifies the isolated temporary installation, makes an SQLite snapshot, fetches the exact source revision, applies the non-destructive migration, refreshes configuration and verifies the site. It does not reseed, regenerate credentials, touch other sites or replace the media directory. Set PHP upload_max_filesize to at least 32M, post_max_size to at least 64M, max_file_uploads to 100, memory_limit to 256M or higher and max_execution_time/max_input_time to 120 or more in hPanel, within plan limits. The Livewire limit is 30 MB, private temporary files are cleaned up, and uploads are queued individually.
