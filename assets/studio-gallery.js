@@ -65,11 +65,12 @@ window.tllGallery=function(urls){return {
     async run(){
         if(this.uploading)return;this.uploading=true;
         try{
-            let q;while((q=this.queue.find(x=>x.state==='waiting'))){
+            let q,lastSnapshot=null;while((q=this.queue.find(x=>x.state==='waiting'))){
                 q.state='active';q.message='Preparing image…';
-                try{const file=await this.prepare(q.file);q.message='Uploading…';this.apply(await this.send(q,file));q.state='done';q.message='Saved'}
+                try{const file=await this.prepare(q.file);q.message='Uploading…';lastSnapshot=await this.send(q,file);q.state='done';q.message='Saved'}
                 catch(e){q.state='failed';q.message=e.message||'Upload failed';}
             }
+            if(lastSnapshot)this.apply(lastSnapshot);
             const failed=this.queue.filter(q=>q.state==='failed').length;this.status=failed?failed+' photo(s) need attention. Other uploads are saved.':'All selected photos saved.';
         }finally{this.uploading=false}
     }
