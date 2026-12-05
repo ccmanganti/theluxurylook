@@ -1,0 +1,812 @@
+{
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/676133d2118491ebe76dc136_CVM_284.remini-enhanced.webp": {
+    "original_bytes": 260888,
+    "status": "original",
+    "variant_bytes": 214936,
+    "variants": {
+      "1600": "media/portfolio/b2815004ffb6926854dd49bf-1600.webp",
+      "480": "media/portfolio/d91d3b5c0524dad769d923bf-480.webp",
+      "960": "media/portfolio/8901cc171a6ad2713437ff8f-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/6761344d62ba22fc471f2d4e_CVM_356.remini-enhanced.webp": {
+    "original_bytes": 323174,
+    "status": "original",
+    "variant_bytes": 254512,
+    "variants": {
+      "1600": "media/portfolio/35e44197cf88c73f31983460-1600.webp",
+      "480": "media/portfolio/a37211da54c3af297c231469-480.webp",
+      "960": "media/portfolio/4ebb5b66e930c1db86c0038a-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/676135fc4320817501540bfb_CVM_360.remini-enhanced.webp": {
+    "original_bytes": 339974,
+    "status": "original",
+    "variant_bytes": 269042,
+    "variants": {
+      "1600": "media/portfolio/040518b27fcafb1c89e8ea60-1600.webp",
+      "480": "media/portfolio/a2e3a6542e53310c026dfb8a-480.webp",
+      "960": "media/portfolio/41e554d5c7388d990bff7999-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/6761369a039bb73a9e4490e1_CVM_382.remini-enhanced.webp": {
+    "original_bytes": 276776,
+    "status": "original",
+    "variant_bytes": 196670,
+    "variants": {
+      "1600": "media/portfolio/171622fa6eccce3940e696df-1600.webp",
+      "480": "media/portfolio/23dc7a16ba48f3d8dfc0d78d-480.webp",
+      "960": "media/portfolio/2b7e5ad99ad40724c8fc256b-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/676139609fb3315bfa5d789d_CVM_395.remini-enhanced.webp": {
+    "original_bytes": 178572,
+    "status": "original",
+    "variant_bytes": 127668,
+    "variants": {
+      "1600": "media/portfolio/473b39f08b74ff5b2a403382-1600.webp",
+      "480": "media/portfolio/0d3419ab51762dff10ff58ad-480.webp",
+      "960": "media/portfolio/3315689fe75f363f769731e3-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/676139d95fcb9d6220288345_CVM_428.remini-enhanced.webp": {
+    "original_bytes": 205198,
+    "status": "original",
+    "variant_bytes": 144412,
+    "variants": {
+      "1600": "media/portfolio/e2a2a0dfc362c5763d591d83-1600.webp",
+      "480": "media/portfolio/ffcc4fbeb40a87335213c1be-480.webp",
+      "960": "media/portfolio/ccedba2ea3eb76a1bc81237c-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/67613a242e005b58481b6b0d_CVM_19.remini-enhanced.webp": {
+    "original_bytes": 313014,
+    "status": "original",
+    "variant_bytes": 224152,
+    "variants": {
+      "1600": "media/portfolio/bc0a23aa72e25c8e46530678-1600.webp",
+      "480": "media/portfolio/dd2ee4ca85ed2a227792d2dd-480.webp",
+      "960": "media/portfolio/3b626c31a81e1734a8c07b21-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/67613b68a76dc60fd87db769_CVM_176.remini-enhanced.webp": {
+    "original_bytes": 225786,
+    "status": "original",
+    "variant_bytes": 183762,
+    "variants": {
+      "1600": "media/portfolio/d8be3844d5b42d04045f1caf-1600.webp",
+      "480": "media/portfolio/70ff789628648d1228884742-480.webp",
+      "960": "media/portfolio/b3d9d040f8747a57bc48c096-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/67614143224d0376dceaedff_CVM_245.remini-enhanced.webp": {
+    "original_bytes": 207174,
+    "status": "original",
+    "variant_bytes": 158866,
+    "variants": {
+      "1600": "media/portfolio/26fcbe03d795710731150903-1600.webp",
+      "480": "media/portfolio/3de8460d283a3a487a939d9e-480.webp",
+      "960": "media/portfolio/9a92841b9f6b2611177e3a7d-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/676142ec11bda282259fd524_CVM_449.remini-enhanced.webp": {
+    "original_bytes": 173848,
+    "status": "original",
+    "variant_bytes": 112066,
+    "variants": {
+      "1600": "media/portfolio/0ec48887cbb3c037310fcb8d-1600.webp",
+      "480": "media/portfolio/f7c075c17aadbc0ac37336ca-480.webp",
+      "960": "media/portfolio/71aa02e8f43f715b25b1ab23-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/6761431c1f563e2b0cd1fccc_CVM_468.remini-enhanced.webp": {
+    "original_bytes": 272586,
+    "status": "original",
+    "variant_bytes": 213722,
+    "variants": {
+      "1600": "media/portfolio/c72446570baa1cd19a2c9d1e-1600.webp",
+      "480": "media/portfolio/988c4490a9de0629f9926dc6-480.webp",
+      "960": "media/portfolio/2177796768b8db3789617f6a-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/67698fe7b85d917b09a2c68d_CVM_3.remini-enhanced.webp": {
+    "original_bytes": 128116,
+    "status": "original",
+    "variant_bytes": 72098,
+    "variants": {
+      "1600": "media/portfolio/207873652d87afbc4da51da9-1600.webp",
+      "480": "media/portfolio/b18ee32868654a9a8d74a59c-480.webp",
+      "960": "media/portfolio/02730c5a1354fa844be53c3e-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/676996dbff2e489bf5c8a404_CVM_2.remini-enhanced.webp": {
+    "original_bytes": 210082,
+    "status": "original",
+    "variant_bytes": 148318,
+    "variants": {
+      "1600": "media/portfolio/42c0faacc8fa4da0b3c2bbd6-1600.webp",
+      "480": "media/portfolio/9531951ca123767b6e4770aa-480.webp",
+      "960": "media/portfolio/a1120f4a2d90f5334cd3eb0e-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/67699768b7b039bdcea85fdb_CVM_11.remini-enhanced.webp": {
+    "original_bytes": 170028,
+    "status": "original",
+    "variant_bytes": 126960,
+    "variants": {
+      "1600": "media/portfolio/27024a5af71c9e59426a47d3-1600.webp",
+      "480": "media/portfolio/1b469c499e176643de6d864a-480.webp",
+      "960": "media/portfolio/838e4c656fdd4e1388435101-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/67761c39a2f540b2e44b28bf_CVM_51.remini-enhanced.webp": {
+    "original_bytes": 152078,
+    "status": "original",
+    "variant_bytes": 82064,
+    "variants": {
+      "1600": "media/portfolio/9cefa484f56f9c15ea158078-1600.webp",
+      "480": "media/portfolio/f229706b8c6af48b0f8292f0-480.webp",
+      "960": "media/portfolio/70526f170d6c3453fd3e95a8-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/67761c6e52d53fa1b22f0c0a_CVM_65.remini-enhanced.webp": {
+    "original_bytes": 192156,
+    "status": "original",
+    "variant_bytes": 155604,
+    "variants": {
+      "1600": "media/portfolio/1f5c3b0ceda31508bd46f01c-1600.webp",
+      "480": "media/portfolio/a40b1ea9d6c76f5beeec5d92-480.webp",
+      "960": "media/portfolio/647b9046d9fb824a204bd753-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/67761cb77d8cb1841a616544_CVM_82.remini-enhanced.webp": {
+    "original_bytes": 237382,
+    "status": "original",
+    "variant_bytes": 160530,
+    "variants": {
+      "1600": "media/portfolio/6a3326d6008a7711aca1248a-1600.webp",
+      "480": "media/portfolio/0f4a56201c571d43d328fb6a-480.webp",
+      "960": "media/portfolio/f78f26fa5fc91f3ec106fc32-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/67761d1e72f981235e64d709_CVM_117.remini-enhanced.webp": {
+    "original_bytes": 231846,
+    "status": "original",
+    "variant_bytes": 172386,
+    "variants": {
+      "1600": "media/portfolio/fe7cdfeab689f9a31516070e-1600.webp",
+      "480": "media/portfolio/b422a87f72b33c2a7acb35e8-480.webp",
+      "960": "media/portfolio/3a4f587913846e23c34e7ebe-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/67761d50518df1551e266c5b_image.remini-enhanced%20(6).webp": {
+    "original_bytes": 155966,
+    "status": "original",
+    "variant_bytes": 104780,
+    "variants": {
+      "1600": "media/portfolio/e852b4f3c9c1af8f1256805b-1600.webp",
+      "480": "media/portfolio/479207bd81747eafdb89648b-480.webp",
+      "960": "media/portfolio/d750518e5189f6a3f88b5ca1-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/67761dee5086f3c806da2d76_CVM_120.remini-enhanced.webp": {
+    "original_bytes": 95920,
+    "status": "original",
+    "variant_bytes": 76814,
+    "variants": {
+      "1600": "media/portfolio/12bff44468ddbd90df68b34d-1600.webp",
+      "480": "media/portfolio/84537ad02922fecca3140cce-480.webp",
+      "960": "media/portfolio/06723c7697fb34cf85fa9f51-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/68124a990bb886bf3385bcaf_8.png": {
+    "original_bytes": 1137617,
+    "status": "original",
+    "variant_bytes": 200864,
+    "variants": {
+      "1600": "media/portfolio/09ff18202986d20631d24138-1600.webp",
+      "480": "media/portfolio/9cb296730af7324eb585bea3-480.webp",
+      "960": "media/portfolio/bf2b05dec5bd8ea30dfe8738-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/68124cb1ace3a00f0d7c6990_3.png": {
+    "original_bytes": 1063947,
+    "status": "original",
+    "variant_bytes": 186910,
+    "variants": {
+      "1600": "media/portfolio/a34b77e9255ccebea701c91e-1600.webp",
+      "480": "media/portfolio/5bab34133ed652772c7d94fa-480.webp",
+      "960": "media/portfolio/7f2e2498db8667f258e77779-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/692fb8cba34350c7e15f6a28_Desert%20Vista%20Luxury%20Design_32.jpg": {
+    "original_bytes": 96253,
+    "status": "original",
+    "variant_bytes": 159822,
+    "variants": {
+      "1600": "media/portfolio/3ea1b707bf5cfc3f8c7134f9-1600.webp",
+      "480": "media/portfolio/2c3b65dc8ce0f059bb6631ff-480.webp",
+      "960": "media/portfolio/6ae2b0aaa272cf1e54d1b0c5-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/692fc1fe3a2e5de919fb33f0_8725%20Olive%20Scottsdale_13.jpg": {
+    "original_bytes": 87760,
+    "status": "original",
+    "variant_bytes": 152438,
+    "variants": {
+      "1600": "media/portfolio/0e8109908d01ec1c44410265-1600.webp",
+      "480": "media/portfolio/e8603b1474a4a606cd9aa3b8-480.webp",
+      "960": "media/portfolio/1903df4f623c37f2646b8277-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/692fc2ca51795a7f816b5eda_8726%20Olive%20Scottsdale_16.jpg": {
+    "original_bytes": 76461,
+    "status": "original",
+    "variant_bytes": 113316,
+    "variants": {
+      "1600": "media/portfolio/d2c4d9d22468d18eb2f35ce8-1600.webp",
+      "480": "media/portfolio/00360f663d9389eb6737b8ab-480.webp",
+      "960": "media/portfolio/b28b4cad2f8e0f0445a3c23a-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/692fc3f9b21a5600347cbe24_MOR%20Furniture%20Line%20Launch_23.jpg": {
+    "original_bytes": 127363,
+    "status": "original",
+    "variant_bytes": 252244,
+    "variants": {
+      "1600": "media/portfolio/d12a672e590934b531165195-1600.webp",
+      "480": "media/portfolio/22e8272f93a01cfddf728a97-480.webp",
+      "960": "media/portfolio/d00141641813e317929a6706-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/692fd2fb0bb349b5b949c8df_10A830~1.JPG": {
+    "original_bytes": 85213,
+    "status": "original",
+    "variant_bytes": 134822,
+    "variants": {
+      "1600": "media/portfolio/d999a71472e4545afc2db882-1600.webp",
+      "480": "media/portfolio/c98c681af3a7c53dc3331128-480.webp",
+      "960": "media/portfolio/b7e4d20e7b6e94f0713ea74b-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/693001b4368bc7a247a9a378_DOWNTOWN%20PHOENIX_9.jpg": {
+    "original_bytes": 113888,
+    "status": "original",
+    "variant_bytes": 219028,
+    "variants": {
+      "1600": "media/portfolio/59ba190b8510e66d7fe69c9f-1600.webp",
+      "480": "media/portfolio/7e16e643d7a72dda5b125415-480.webp",
+      "960": "media/portfolio/69a91e82d03ed15769f38ebc-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/6930066cb66bb1839ae5c9fe_Ancala%20Country%20Club_84.jpg": {
+    "original_bytes": 97197,
+    "status": "original",
+    "variant_bytes": 172944,
+    "variants": {
+      "1600": "media/portfolio/95a001e4b9705f6805d0a1b7-1600.webp",
+      "480": "media/portfolio/6fc9e4f9f829c148aef346d1-480.webp",
+      "960": "media/portfolio/3dbf5e124036886fcad9a3a2-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/6930c1c7b6bc515fed2a09fa_6039%20Laurel%20Lane_3.png": {
+    "original_bytes": 761083,
+    "status": "original",
+    "variant_bytes": 130110,
+    "variants": {
+      "1600": "media/portfolio/84ebfaf10e9d7b27b0fffbb7-1600.webp",
+      "480": "media/portfolio/d8bfc3387a37e4a8906f1d0e-480.webp",
+      "960": "media/portfolio/cbfee42887758ee733e70387-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/6930c3552eaa464210e16016_4437%20N%20Granite%20Reef_9.png": {
+    "original_bytes": 940245,
+    "status": "original",
+    "variant_bytes": 139024,
+    "variants": {
+      "1600": "media/portfolio/c524a67452064c6909d5ffb3-1600.webp",
+      "480": "media/portfolio/7820f5a3eef6dc8c05136c1d-480.webp",
+      "960": "media/portfolio/76c22f2bc0f03faa87e12ba7-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/6930c44a93c5252a4f85efd0_12271%20N%2074th%20St_3.png": {
+    "original_bytes": 717677,
+    "status": "original",
+    "variant_bytes": 129448,
+    "variants": {
+      "1600": "media/portfolio/a84302bff07df5fe8fe5d754-1600.webp",
+      "480": "media/portfolio/df86773c5d860bbbf9f59a3e-480.webp",
+      "960": "media/portfolio/81744dcccc7bc90e07436311-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/6930c531760ebc354524cb69_301B4E~1.PNG": {
+    "original_bytes": 766528,
+    "status": "original",
+    "variant_bytes": 164288,
+    "variants": {
+      "1600": "media/portfolio/07ce589de7601f038029e555-1600.webp",
+      "480": "media/portfolio/3996eb4f1d826754405a91e6-480.webp",
+      "960": "media/portfolio/3316f7b450d69d5c7b8ea3f7-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/6930c5d96ef2aa5ba3ad9f47_3508%20N%20Rose%20Cir%20Scottsdale_32.png": {
+    "original_bytes": 929442,
+    "status": "original",
+    "variant_bytes": 150818,
+    "variants": {
+      "1600": "media/portfolio/a9f96c243eba259d9057b517-1600.webp",
+      "480": "media/portfolio/e8e97dc2aecccb5ef72d11be-480.webp",
+      "960": "media/portfolio/a22066f42f3b0f91f4752137-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/6930c65bfda188a7e03531db_6008%20E%20Lone%20Cactus%20Dr_14.png": {
+    "original_bytes": 907906,
+    "status": "original",
+    "variant_bytes": 100448,
+    "variants": {
+      "1600": "media/portfolio/ac18ff2295fd9aa34aa9fc8d-1600.webp",
+      "480": "media/portfolio/ef54c777a106661d75fbd379-480.webp",
+      "960": "media/portfolio/100075fefd6ed45e09cc103c-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/6930c709219d4786e1a0a499_105%20Manzanita%20Dr%20Sedona%2010.23_6.png": {
+    "original_bytes": 1186054,
+    "status": "original",
+    "variant_bytes": 179162,
+    "variants": {
+      "1600": "media/portfolio/472e9409a28224c9e22b4837-1600.webp",
+      "480": "media/portfolio/1b06a2e948040bfaed220c79-480.webp",
+      "960": "media/portfolio/a58140fd075c26f810f31f11-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/6930c76c462d7ca8a13da264_8236%20MONTEBELLO_23.png": {
+    "original_bytes": 947031,
+    "status": "original",
+    "variant_bytes": 89222,
+    "variants": {
+      "1600": "media/portfolio/1c40f4d0013989c0c49df5d7-1600.webp",
+      "480": "media/portfolio/fe058451e2c0ced419b86e82-480.webp",
+      "960": "media/portfolio/80092cf5d09d0a775f86c4b1-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/6930c7f03bc1b7328c331fc8_4406%20E%20VERMONT_41.jpg": {
+    "original_bytes": 95647,
+    "status": "original",
+    "variant_bytes": 158574,
+    "variants": {
+      "1600": "media/portfolio/ebb019c3081f8185e5fd449c-1600.webp",
+      "480": "media/portfolio/9ec000b80f223251e1b19593-480.webp",
+      "960": "media/portfolio/712cbbc53e42e9dcabed6de4-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/6930c8813534e945986a926e_6101%20E%20CHENEY_31.jpg": {
+    "original_bytes": 150717,
+    "status": "original",
+    "variant_bytes": 319480,
+    "variants": {
+      "1600": "media/portfolio/af6f11c9e201fcf2fca2cd5f-1600.webp",
+      "480": "media/portfolio/420540ea950c437a2c08b00d-480.webp",
+      "960": "media/portfolio/8bb79c44f51875c20ed96309-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/6930c91730e56fb741d2a42d_9.jpg": {
+    "original_bytes": 114653,
+    "status": "original",
+    "variant_bytes": 209634,
+    "variants": {
+      "1600": "media/portfolio/9f86fc3a24bb4637220797ae-1600.webp",
+      "480": "media/portfolio/74bbf07d34bc0c9d472e1e86-480.webp",
+      "960": "media/portfolio/57a26d1789a9f8a5e9a669f1-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/6930c9976adda386099a8d0c_29218%20N%20107th%20Way%20Hockey%20Player_48.jpg": {
+    "original_bytes": 77499,
+    "status": "original",
+    "variant_bytes": 124020,
+    "variants": {
+      "1600": "media/portfolio/f5964081708d5446324456e3-1600.webp",
+      "480": "media/portfolio/9d35a1659c8e863d1ddbdd42-480.webp",
+      "960": "media/portfolio/71ec4725e0316d5d45a819d5-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/6930ca6bc1089e24519384d8_2040%20Middle%20Mesa%20Wickenburg_59.jpg": {
+    "original_bytes": 108887,
+    "status": "original",
+    "variant_bytes": 186444,
+    "variants": {
+      "1600": "media/portfolio/44203eedafbd317969065df7-1600.webp",
+      "480": "media/portfolio/082e181aead79f7b0950b447-480.webp",
+      "960": "media/portfolio/e004fbc70188daad15af730e-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/6930caf4df4ca63c22f47495_28336%20N%20112TH%20WAY%20LAUREN%20ROSEN_9.jpg": {
+    "original_bytes": 108231,
+    "status": "original",
+    "variant_bytes": 197354,
+    "variants": {
+      "1600": "media/portfolio/26c13fc0833c27b8bf914a0a-1600.webp",
+      "480": "media/portfolio/87332f9f05934b4a4fffeb1e-480.webp",
+      "960": "media/portfolio/90646ddb722da6bceb397059-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/6930cbc3869cc7635ce67752_OUTDOOR%20SEATING%20AND%20DINING_24.jpg": {
+    "original_bytes": 89949,
+    "status": "original",
+    "variant_bytes": 159142,
+    "variants": {
+      "1600": "media/portfolio/36484d6b0636895e302ef53c-1600.webp",
+      "480": "media/portfolio/37375d0e27a6908a3f16002e-480.webp",
+      "960": "media/portfolio/36484d6b0636895e302ef53c-960.webp"
+    },
+    "widths": {
+      "1600": 768,
+      "480": 480,
+      "960": 768
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/6930cc2f7dc491b75d68df0b_6855%20E%20Ivyglen%20Julie%20Sims_10.jpg": {
+    "original_bytes": 97537,
+    "status": "original",
+    "variant_bytes": 166854,
+    "variants": {
+      "1600": "media/portfolio/b7a7a2fb46885f4cbed3e9c1-1600.webp",
+      "480": "media/portfolio/b8480cbfc7c09fc56ded1b83-480.webp",
+      "960": "media/portfolio/109333e55da7654ca0644a5c-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/6930ccb11941712a74cb903a_PHOENIX%20AIRBNB%201_13.jpg": {
+    "original_bytes": 55194,
+    "status": "original",
+    "variant_bytes": 73724,
+    "variants": {
+      "1600": "media/portfolio/e6f1fed35e2c36960fa5f3b7-1600.webp",
+      "480": "media/portfolio/08df718428d22bc33172f6a7-480.webp",
+      "960": "media/portfolio/ab020d2a051e33244610dac8-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/6930cd2e6e621902d0d5006f_OLD%20TOWN%20SCOTTSDALE%20AIRBNB_24.jpg": {
+    "original_bytes": 66923,
+    "status": "original",
+    "variant_bytes": 96404,
+    "variants": {
+      "1600": "media/portfolio/6a9b07379a242dac02ba004a-1600.webp",
+      "480": "media/portfolio/0c65b76af0080d88124f40b9-480.webp",
+      "960": "media/portfolio/6774ed8f3e0bc7e4db9ba5e0-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/6930cdb203e0e2dbea07f32a_MOCKINGBIRD%20PARADISE%20VALLEY_6.png": {
+    "original_bytes": 863126,
+    "status": "original",
+    "variant_bytes": 109114,
+    "variants": {
+      "1600": "media/portfolio/0e6c976d30265d3fee111364-1600.webp",
+      "480": "media/portfolio/89411d9326ac6acedd2b9063-480.webp",
+      "960": "media/portfolio/a00873a09aa476c730e91777-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/6930d58bd89fbfe9237654a3_DOWNTOWN%20SEDONA_94.jpg": {
+    "original_bytes": 98455,
+    "status": "original",
+    "variant_bytes": 164934,
+    "variants": {
+      "1600": "media/portfolio/f4aec24cb5f8dfe55208d3b0-1600.webp",
+      "480": "media/portfolio/991c353ab0ed8109030b0d2d-480.webp",
+      "960": "media/portfolio/027953d7b634b7de24f279f5-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/6964a9dda4325e2d76773eb7_PHOENIX%20AIRBNB%202_15.jpg": {
+    "original_bytes": 108364,
+    "status": "original",
+    "variant_bytes": 202498,
+    "variants": {
+      "1600": "media/portfolio/3b9993866b64723036f1fa67-1600.webp",
+      "480": "media/portfolio/6016e5269e7c4b3d45f1c46e-480.webp",
+      "960": "media/portfolio/3295207dbc14cd5028cf3a57-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/6964c9173583e12b396e1da6_Studio%203125%20(3).jpg": {
+    "original_bytes": 1528811,
+    "status": "original",
+    "variant_bytes": 158846,
+    "variants": {
+      "1600": "media/portfolio/852d1c04c12b4218f53bbb6c-1600.webp",
+      "480": "media/portfolio/e285fb2230a4135ec7bb0bd4-480.webp",
+      "960": "media/portfolio/756e00c0dee97f1bf1725d0d-960.webp"
+    },
+    "widths": {
+      "1600": 1600,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/6964d6e850013a40b0de0fd3_Bed%20and%20Breakfast%20%288%29.png": {
+    "original_bytes": 1225688,
+    "status": "original",
+    "variant_bytes": 163720,
+    "variants": {
+      "1600": "media/portfolio/bb38f35a1320a9dd589a937e-1600.webp",
+      "480": "media/portfolio/cf000a9ceb74262c7c2a7582-480.webp",
+      "960": "media/portfolio/14d338a6f9d2f32085e71e63-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/6964d6e850013a40b0de0fd3_Bed%20and%20Breakfast%20(8).png": {
+    "original_bytes": 1225688,
+    "status": "original",
+    "variant_bytes": 163720,
+    "variants": {
+      "1600": "media/portfolio/bb38f35a1320a9dd589a937e-1600.webp",
+      "480": "media/portfolio/cf000a9ceb74262c7c2a7582-480.webp",
+      "960": "media/portfolio/14d338a6f9d2f32085e71e63-960.webp"
+    },
+    "widths": {
+      "1600": 1024,
+      "480": 480,
+      "960": 960
+    }
+  },
+  "https://cdn.prod.website-files.com/61900fb94bdf48d160f4ffef/6a518ce503a0d87203fd242e_Screenshot%202025-04-11%20212153.png": {
+    "original_bytes": 1064279,
+    "status": "original",
+    "variant_bytes": 149560,
+    "variants": {
+      "1600": "media/portfolio/891856821db2716192d9a6e7-1600.webp",
+      "480": "media/portfolio/cdb1d97cd0dcd9427fceab33-480.webp",
+      "960": "media/portfolio/e3eed1f3b79aafcba9cb476c-960.webp"
+    },
+    "widths": {
+      "1600": 982,
+      "480": 480,
+      "960": 960
+    }
+  }
+}
