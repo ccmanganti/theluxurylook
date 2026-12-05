@@ -35,34 +35,17 @@ final class ProjectFields
     }
     public static function photos(): array
     {
-        $sections=[
-            Section::make('Cover photograph')->description('The first image on the project page and its portfolio card. An upload takes priority over an imported link.')->schema([
-                ContentFields::photo('cover_upload','projects/covers','Choose or replace cover'),
-                TextInput::make('cover_image')->label('Existing image URL (optional)')->url(),
-                TextInput::make('seo_image_alt')->label('Describe the cover photo')->maxLength(250)->columnSpanFull(),
-            ])->columns(2)->columnSpanFull(),
-            Section::make('Gallery photographs')->description('Drop multiple photos into the first box. Wait until the uploads finish, then click Save changes. Drag photos to arrange them.')->schema([
-                ContentFields::imageUpload('gallery_uploads','projects/gallery','Upload gallery photos')->multiple()
-                    ->maxFiles(100)->appendFiles()->reorderable()->panelLayout('grid')->imagePreviewHeight('116')->extraAttributes(['class'=>'tll-gallery-upload'])->columnSpanFull()
-                    ->helperText('JPG, PNG or WebP · Up to 100 photos, 30 MB each · Automatically resized. Wait for uploads to finish before saving.'),
-            ])->columnSpanFull(),
-            Section::make('Photos with captions and original links')->description('Individually described photos display before bulk uploads. Expand an item to edit it.')->schema([
-                Repeater::make('gallery')->label('Individual photos with captions or existing URLs')->defaultItems(0)->schema([
-                    ContentFields::photo('upload','projects/gallery')->requiredWithout('url'),
-                    TextInput::make('url')->label('Or use an existing photo URL')->url()->requiredWithout('upload'),
-                    TextInput::make('alt')->label('Image description (alt text)')->maxLength(250),
-                    TextInput::make('caption')->label('Optional visible caption')->maxLength(250),
-                ])->columns(2)->reorderable()->collapsible()->itemLabel(fn(array $state):?string=>$state['caption']??$state['alt']??null)->addActionLabel('Add photograph')->columnSpanFull()->collapsed(),
-            ])->columnSpanFull(),
-            Section::make('Temporary review imagery')->description('Illustrative photos are not verified client work and are never shown after launch.')->schema([
-                Toggle::make('hide_preview_gallery')->label('Hide temporary review photos')->helperText('Leave an empty gallery empty instead of displaying illustrative images.'),
+        return Workspace::tabs([
+            'Gallery'=>[\Filament\Schemas\Components\View::make('filament.project-gallery')
+                ->viewData(fn(\App\Models\Project $record):array=>['project'=>$record])->columnSpanFull()],
+            'Review imagery'=>[Section::make('Temporary review imagery')->description('Illustrative photos are never shown after launch. Save changes applies to these settings only.')->schema([
+                Toggle::make('hide_preview_gallery')->label('Hide temporary review photos'),
                 TextInput::make('preview_cover_image')->label('Temporary cover URL')->url(),
                 Repeater::make('preview_gallery')->label('Temporary gallery')->defaultItems(0)->schema([
                     TextInput::make('url')->label('Image URL')->url()->required(),TextInput::make('alt')->label('Description')->maxLength(250),
-                ])->columns(2)->reorderable()->collapsible()->columnSpanFull(),
-            ])->collapsed()->columnSpanFull(),
-        ];
-        return Workspace::tabs(['Gallery'=>[$sections[1]],'Cover'=>[$sections[0]],'Captions & links'=>[$sections[2]],'Review imagery'=>[$sections[3]]]);
+                ])->columns(2)->reorderable()->collapsible()->collapsed()->columnSpanFull(),
+            ])->columnSpanFull()],
+        ]);
     }
     public static function caseStudy(): array
     {

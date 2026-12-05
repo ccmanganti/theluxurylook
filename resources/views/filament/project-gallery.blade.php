@@ -1,0 +1,29 @@
+<div wire:ignore class="tll-fast-gallery" x-data="tllGallery(@js(['index'=>route('cms.gallery.index',$project,false),'upload'=>route('cms.gallery.upload',$project,false),'change'=>route('cms.gallery.change',$project,false),'csrf'=>csrf_token()]))" x-init="load()">
+    <div class="tll-gallery-head"><div><h2>Gallery photographs</h2><p>Saved photos are separate from uploads. Changes save immediately.</p></div><button type="button" class="tll-secondary" x-on:click="load(page)" :disabled="busy||uploading">Refresh</button></div>
+    <div class="tll-gallery-drop" x-on:dragover.prevent x-on:drop.prevent="enqueue($event.dataTransfer.files)">
+        <input x-ref="picker" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple hidden x-on:change="enqueue($event.target.files);$event.target.value=''">
+        <button type="button" class="tll-primary" x-on:click="$refs.picker.click()" :disabled="!ready">Add photos</button>
+        <span>or drop photos here · JPG, PNG or WebP</span><small>Choose many photos at once. Each uploads separately and is resized for the website. Keep your original files.</small>
+    </div>
+    <div role="status" aria-live="polite" class="tll-gallery-status" x-text="status"></div>
+    <div x-show="queue.length" class="tll-queue">
+        <div class="tll-gallery-head"><strong x-text="queue.filter(q=>q.state==='done').length+' of '+queue.length+' uploaded'"></strong><button type="button" class="tll-secondary" x-on:click="clearDone()" :disabled="uploading">Clear completed</button></div>
+        <template x-for="q in queue" :key="q.id"><div class="tll-queue-row"><span x-text="q.file.name"></span><small x-text="q.message"></small><button type="button" x-show="q.state==='failed'" class="tll-secondary" x-on:click="retry(q)" :disabled="uploading">Retry</button><button type="button" x-show="q.state==='failed'" class="tll-secondary" x-on:click="queue=queue.filter(x=>x.id!==q.id)">Dismiss</button></div></template>
+    </div>
+    <section class="tll-gallery-cover"><div class="tll-gallery-head"><div><h3>Cover photograph</h3><p>Upload a photo and choose “Set as cover”, or enter an existing link.</p></div><button type="button" x-show="cover.url" class="tll-secondary" x-on:click="clearCover()" :disabled="busy||uploading">Clear cover</button></div>
+        <template x-if="cover.url"><div class="tll-cover-preview"><template x-if="cover.thumb"><img :src="cover.thumb" loading="lazy" decoding="async" alt="Current cover" x-on:error="$el.hidden=true"></template><a :href="cover.url" target="_blank" rel="noopener">Open current cover</a></div></template>
+        <div class="tll-gallery-link"><input type="url" x-model="coverLink" placeholder="Cover photo URL" aria-label="Cover photo URL"><button type="button" class="tll-secondary" x-on:click="setCoverLink()" :disabled="busy||uploading||!coverLink">Set cover URL</button></div>
+    </section>
+    <div class="tll-gallery-head"><div><h3 x-text="total+' saved photos'">Saved photos</h3><p>24 photos per page. Local thumbnails load independently; linked originals are optional.</p></div><button type="button" class="tll-secondary" x-on:click="showLinks=!showLinks" x-text="showLinks?'Hide linked previews':'Show linked previews'"></button></div>
+    <div class="tll-photo-grid"><template x-for="item in items" :key="version+':'+item.id">
+        <article class="tll-photo-card">
+            <div class="tll-photo-preview"><span x-text="item.available?(item.local?'Photo':'Linked photo'):'Image unavailable'"></span><template x-if="item.thumb||(showLinks&&!item.local&&item.url)"><img :src="item.thumb||item.url" loading="lazy" decoding="async" :alt="item.alt||'Project photo'" x-on:error="$el.hidden=true"></template></div>
+            <div class="tll-photo-meta"><strong x-text="'Photo '+(Number(item.id)+1)"></strong><a x-show="item.url" :href="item.url||'#'" target="_blank" rel="noopener">Original</a></div>
+            <div class="tll-photo-actions"><button type="button" x-on:click="change('cover',{index:Number(item.id)})" :disabled="busy||uploading||!item.available">Set as cover</button><button type="button" class="tll-remove" x-on:click="remove(item)" :disabled="busy||uploading">Remove</button></div>
+            <details><summary>Caption &amp; order</summary><label>Caption<input x-model="item.caption" maxlength="250"></label><label>Image description<input x-model="item.alt" maxlength="250"></label><button type="button" class="tll-secondary" x-on:click="change('details',{index:Number(item.id),caption:item.caption,alt:item.alt})" :disabled="busy||uploading">Save details</button><label>Move to position<input type="number" min="1" :max="total" :value="Number(item.id)+1" x-on:change="item.position=Number($event.target.value)"></label><button type="button" class="tll-secondary" x-on:click="change('move',{index:Number(item.id),position:item.position||Number(item.id)+1})" :disabled="busy||uploading">Move</button></details>
+        </article>
+    </template></div>
+    <p x-show="ready&&!total">No saved gallery photos yet. Add photos above. Temporary review images are managed separately.</p>
+    <div class="tll-gallery-pagination" x-show="pages>1"><button type="button" class="tll-secondary" x-on:click="load(page-1)" :disabled="busy||uploading||page<=1">Previous</button><span x-text="'Page '+page+' of '+pages"></span><button type="button" class="tll-secondary" x-on:click="load(page+1)" :disabled="busy||uploading||page>=pages">Next</button></div>
+    <details class="tll-gallery-cover"><summary>Add photo from an existing URL</summary><div class="tll-gallery-link"><input type="url" x-model="link" aria-label="Photo URL" placeholder="https://..."><button type="button" class="tll-secondary" x-on:click="addLink()" :disabled="busy||uploading||!link">Add linked photo</button></div></details>
+</div>

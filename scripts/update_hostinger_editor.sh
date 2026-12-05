@@ -20,7 +20,9 @@ grep -Fq "/tll-deployment/application" "$web/index.php" || die "Public entry poi
 exec 9>"$state/editor-update.lock"
 flock -n 9
 cd "$app"
-[[ -z "$(git status --porcelain --untracked-files=no)" ]] || { echo 'Tracked changes exist; inspect before updating.' >&2; exit 1; }
+# The persistent storage symlink intentionally replaces this tracked placeholder.
+git update-index --skip-worktree -- storage/app/public/.gitignore
+[[ -z "$(git status --porcelain --untracked-files=no)" ]] || { git status --short --untracked-files=no >&2; echo 'Tracked changes exist; inspect before updating.' >&2; exit 1; }
 php_bin=/opt/alt/php83/usr/bin/php
 [[ -x "$php_bin" ]] || php_bin=$(command -v php)
 previous=$(git rev-parse HEAD)
@@ -29,6 +31,7 @@ echo "Requested Git revision: $revision"
 phase=fetch
 git fetch --quiet --depth 1 origin "$revision"
 [[ "$(git rev-parse FETCH_HEAD)" == "$revision" ]]
+git diff --quiet "$previous" "$revision" -- storage/app/public/.gitignore || die "Persistent storage placeholder changed; review before checkout."
 git diff --quiet "$previous" "$revision" -- composer.json composer.lock || { echo 'Dependencies changed; review Composer before deploying.' >&2; exit 1; }
 phase=backup
 mkdir -m 700 -p "$state/backups"
@@ -44,6 +47,8 @@ git checkout --quiet --detach "$revision"
 "$php_bin" artisan optimize:clear
 "$php_bin" artisan migrate --force
 phase=public-assets
+# Check actual storage writability without replacing links or changing owners.
+"$php_bin" -r 'require "vendor/autoload.php"; $app=require "bootstrap/app.php"; $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); foreach([storage_path("app/private"),storage_path("app/public")] as $dir){if(!is_dir($dir)&&!mkdir($dir,0750,true))exit(1);if(!is_writable($dir)){fwrite(STDERR,"Storage is not writable: ".$dir."\n");exit(1);}} echo "Storage paths writable (CLI).\n";'
 "$php_bin" artisan filament:assets
 # HTTP serves public_html, not the CLI's application/public. Preserve storage,
 # the custom front controller, .htaccess, and provider files.

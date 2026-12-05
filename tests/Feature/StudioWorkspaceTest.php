@@ -41,7 +41,7 @@ class StudioWorkspaceTest extends TestCase
         }
         $project=Project::firstOrFail();
         $this->get(ProjectResource::getUrl('edit',['record'=>$project]))->assertOk()->assertSee('Overview')->assertSee('Publishing')->assertSee('Advanced');
-        $this->get(ProjectResource::getUrl('photos',['record'=>$project]))->assertOk()->assertSee('Gallery photographs')->assertSee('Captions &amp; links',false);
+        $this->get(ProjectResource::getUrl('photos',['record'=>$project]))->assertOk()->assertSee('Gallery photographs')->assertSee('Add photos')->assertSee('Review imagery');
         $this->get(ProjectResource::getUrl('case-study',['record'=>$project]))->assertOk()->assertSee('Before and after')->assertSee('Results');
         foreach([PageResource::class,ServiceResource::class,PortfolioCategoryResource::class,FounderProfileResource::class,ExperienceOfferingResource::class,StudioVideoResource::class,LegacyUrlResource::class] as $resource) {
             $this->get($resource::getUrl('create'))->assertOk();

@@ -15,7 +15,7 @@ class PreviewSearchGuard
             $response->headers->set('X-Robots-Tag', 'noindex, nofollow, noarchive');
         }
         if ($request->is('admin', 'admin/*')) {
-            $response->headers->set('Cache-Control', 'private, no-store, max-age=0, must-revalidate');
+            if (!$request->routeIs('cms.gallery.thumb') || $response->getStatusCode()!==200) $response->headers->set('Cache-Control', 'private, no-store, max-age=0, must-revalidate');
             $response->headers->set('X-Robots-Tag', 'noindex, nofollow, noarchive');
             $response->headers->set('X-TLL-CMS-Release', \App\Support\StudioRelease::VERSION);
         }

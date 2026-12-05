@@ -73,7 +73,7 @@ class Project extends Model
         foreach($this->before_gallery??[] as $i=>$pair) {
             if(!is_array($pair))continue;
             $before=\App\Support\PortfolioMedia::url($pair['upload']??null,$pair['url']??null);
-            $after=\App\Support\PortfolioMedia::url($pair['after_upload']??null,$pair['after_url']??null)??($gallery[$i]['url']??null);
+            $after=\App\Support\PortfolioMedia::url($pair['after_upload']??null,$pair['after_url']??null)??(empty($pair['after_unassigned'])?($gallery[$i]['url']??null):null);
             if($before && $after)$items[]=['before'=>$before,'after'=>$after,'alt'=>trim((string)($pair['alt']??''))?:$this->title,'caption'=>trim((string)($pair['caption']??''))];
         }
         return $items;

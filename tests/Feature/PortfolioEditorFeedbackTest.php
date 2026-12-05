@@ -55,16 +55,28 @@ class PortfolioEditorFeedbackTest extends TestCase
         $this->assertFalse(Project::withTrashed()->findOrFail($project->id)->trashed());
         $this->get($path)->assertOk();
     }
-    public function test_gallery_accepts_more_than_four_and_preserves_upload_order(): void
+    public function test_independent_gallery_uploads_pagination_removal_and_retry(): void
     {
         Storage::fake('public');
         $project=Project::firstOrFail();
-        $files=collect(range(1,7))->map(fn($n)=>UploadedFile::fake()->image("photo-$n.jpg",1200,800)->size(3000))->all();
-        Livewire::test(EditProjectPhotos::class,['record'=>$project->getRouteKey()])
-            ->fillForm(['gallery_uploads'=>$files])->call('save')->assertHasNoFormErrors();
-        $saved=$project->fresh()->gallery_uploads;
-        $this->assertCount(7,$saved);
-        foreach($saved as $path) Storage::disk('public')->assertExists($path);
-        $this->assertSame(['required','file','max:30720'],config('livewire.temporary_file_upload.rules'));
+        $project->update(['gallery'=>[],'gallery_uploads'=>[]]);
+        $url=route('cms.gallery.upload',$project);
+        $id=(string)\Illuminate\Support\Str::uuid();
+        for($i=0;$i<30;$i++){
+            $uuid=$i===0?$id:(string)\Illuminate\Support\Str::uuid();
+            $this->postJson($url,['photo'=>UploadedFile::fake()->image("photo-$i.jpg",900,600),'upload_id'=>$uuid])->assertOk()->assertJsonPath('total',$i+1);
+        }
+        $this->postJson($url,['photo'=>UploadedFile::fake()->image('retry.jpg'),'upload_id'=>$id])->assertOk()->assertJsonPath('total',30);
+        $snapshot=$this->getJson(route('cms.gallery.index',$project))->assertOk()->assertJsonCount(24,'items')->assertJsonPath('pages',2)->json();
+        $this->get($snapshot['items'][0]['thumb'])->assertOk()->assertHeader('Content-Type','image/jpeg');
+        $original=$project->fresh()->gallery[0]['upload'];
+        $this->postJson(route('cms.gallery.change',$project),['version'=>$snapshot['version'],'action'=>'remove','index'=>0])->assertOk()->assertJsonPath('total',29);
+        Storage::disk('public')->assertExists($original);
+        $this->postJson(route('cms.gallery.change',$project),['version'=>$snapshot['version'],'action'=>'remove','index'=>0])->assertStatus(409);
+        $this->postJson($url,['photo'=>UploadedFile::fake()->create('invalid.pdf',20),'upload_id'=>(string)\Illuminate\Support\Str::uuid()])->assertUnprocessable();
+        $this->assertCount(29,$project->fresh()->gallery);
+        $this->getJson(route('cms.gallery.index',$project).'?page=2')->assertOk()->assertJsonCount(5,'items');
+        $this->actingAs(User::create(['name'=>'Visitor','email'=>'gallery-visitor@example.test','password'=>'test-password','is_admin'=>false]));
+        $this->getJson(route('cms.gallery.index',$project))->assertForbidden();
     }
 }
