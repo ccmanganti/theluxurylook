@@ -41,9 +41,29 @@ fs.mkdirSync('studio-screenshots',{recursive:true});
     const png=Buffer.from(await page.evaluate(()=>{const c=document.createElement('canvas');c.width=160;c.height=100;const x=c.getContext('2d');x.fillStyle='#c0aa85';x.fillRect(0,0,c.width,c.height);return c.toDataURL('image/png').split(',')[1]}),'base64');
     // Fail all thumbnail requests before uploads to exercise independent controls.
     await page.route('**/admin/project-media/*/thumb/**',r=>r.abort());
-    await page.locator('.tll-gallery-drop input[type=file]').setInputFiles(Array.from({length:12},(_,i)=>({name:'photo-'+i+'.png',mimeType:'image/png',buffer:png})));
+    // Simulate a proxy with a smaller request ceiling than PHP reports.
+    const noisy=Buffer.from(await page.evaluate(()=>{
+        const c=document.createElement('canvas');c.width=800;c.height=600;
+        const ctx=c.getContext('2d');const data=ctx.createImageData(c.width,c.height);
+        let seed=123456789;
+        for(let i=0;i<data.data.length;i+=4){
+            for(let j=0;j<3;j++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;data.data[i+j]=seed>>>24;}
+            data.data[i+3]=255;
+        }
+        ctx.putImageData(data,0,0);return c.toDataURL('image/png').split(',')[1];
+    }),'base64');
+    assert(noisy.length>65536);
+    const uploadSizes=[];
+    await page.route('**/admin/project-media/*/upload',async route=>{
+        uploadSizes.push(route.request().postDataBuffer()?.length||0);
+        if(uploadSizes.length===1)await route.fulfill({status:413,contentType:'application/json',body:'{}'});
+        else await route.continue();
+    });
+    await page.locator('.tll-gallery-drop input[type=file]').setInputFiles(Array.from({length:12},(_,i)=>({name:'photo-'+i+'.png',mimeType:'image/png',buffer:i===0?noisy:png})));
     await page.getByText('All selected photos saved.',{exact:true}).waitFor({timeout:90000});
     await page.getByText('12 of 12 uploaded',{exact:true}).waitFor();
+    assert.equal(uploadSizes.length,13,'Expected exactly one automatic retry');
+    assert(uploadSizes[1]<uploadSizes[0],'Retry must send a smaller web copy');
     page.on('dialog',dialog=>dialog.accept());
     await page.getByRole('button',{name:'Remove',exact:true}).first().click();
     await page.getByText('Changes saved.',{exact:true}).waitFor();
