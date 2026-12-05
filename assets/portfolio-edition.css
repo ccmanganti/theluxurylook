@@ -1,0 +1,48 @@
+/* Portfolio editorial edition: fixed frames, balanced rows, no image zoom. */
+body.x-site .tll-portfolio-lead{min-height:0;grid-template-columns:1fr 1fr}
+body.x-site .tll-portfolio-lead>div:first-child{padding-block:clamp(48px,6vw,104px)}
+body.x-site .tll-portfolio-lead h1{font-size:clamp(62px,7.5vw,126px);line-height:.92}
+body.x-site .tll-portfolio-lead .x-portfolio-cover{min-height:0;height:100%;aspect-ratio:4/3}
+body.x-site .tll-portfolio-summary{display:flex;gap:1.5rem;flex-wrap:wrap;margin:24px 0;color:#e8d7bd;font-size:12px;text-transform:uppercase;letter-spacing:.1em}
+.tll-portfolio-summary b{font-size:1.35rem;color:#fff;letter-spacing:0}
+body.x-site .tll-cover-credit{position:absolute;inset:auto 0 0;z-index:4;padding:clamp(18px,3vw,36px);background:linear-gradient(transparent,#14201cf2);color:#fff;display:grid;gap:5px;text-decoration:none}
+.tll-cover-credit small{font-size:10px;letter-spacing:.16em;color:#e1c8a6}
+.tll-cover-credit strong{font:500 clamp(26px,3.3vw,49px)/1.05 var(--x-display,Georgia)}
+.tll-cover-credit span{font-size:12px;text-decoration:underline;text-underline-offset:4px}
+body.x-site .x-mosaic.tll-portfolio-grid,body.x-site .tll-related-grid,body.x-site .x-gallery-rail.tll-gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:auto;grid-auto-flow:row;gap:clamp(16px,2.4vw,34px);align-items:start}
+body.x-site .tll-portfolio-grid>.x-mosaic-cell,body.x-site .tll-gallery-grid>.x-gallery-photo{grid-column:auto!important;grid-row:auto!important;min-width:0;min-height:0;height:auto;display:block}
+body.x-site .tll-portfolio-grid .x-project-card,body.x-site .tll-related-grid .x-project-card{display:flex;flex-direction:column;width:100%;height:auto;min-width:0}
+body.x-site .tll-portfolio-grid .x-project-media,body.x-site .tll-related-grid .x-project-media,body.x-site .tll-gallery-grid>.x-gallery-photo{aspect-ratio:4/3!important;height:auto!important;min-height:0!important;max-height:none!important;flex:none;width:100%;margin:0}
+body.x-site .tll-portfolio-grid .x-project-meta{min-height:90px;align-items:flex-start;padding:14px 0 22px;border-bottom:1px solid #c6b9a4}
+body.x-site .tll-portfolio-grid .x-project-meta h3{font-size:clamp(25px,2.55vw,39px);line-height:1.05;overflow-wrap:anywhere;margin-top:7px}
+body.x-site .tll-portfolio-grid .x-project-open{opacity:1;background:#17241fdd;color:#fff;font-size:10px;padding:10px 14px}
+body.x-site .tll-gallery-grid>.x-gallery-photo .gallery-open{position:absolute;inset:0;width:100%;height:100%}
+body.x-site .tll-gallery-grid .x-gallery-view{display:none}
+body.x-site .tll-gallery-number{position:absolute;top:12px;left:12px;color:#fff;background:#18241ddd;font-size:11px;letter-spacing:.13em;padding:7px 10px;z-index:3}
+body.x-site .tll-portfolio-case .x-case-header{padding-block:clamp(32px,5vw,72px) 26px}
+body.x-site .tll-portfolio-case .x-case-header h1{font-size:clamp(56px,7.6vw,124px);line-height:.92;overflow-wrap:anywhere;margin-block:22px}
+body.x-site .tll-portfolio-case .x-case-cover{width:min(1440px,calc(100% - 8vw));margin-inline:auto}
+body.x-site .tll-portfolio-case .x-case-cover .x-media{aspect-ratio:16/9!important;height:auto!important;min-height:0;max-height:none}
+body.x-site .tll-case-navigation{display:flex;gap:12px 28px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #cabda9;padding-block:18px;font-size:12px;font-weight:600}
+.tll-case-navigation a{text-decoration:none;color:inherit;padding:10px 0}
+.tll-case-navigation a:hover,.tll-case-navigation a:focus-visible{text-decoration:underline;text-underline-offset:5px}
+.tll-case-navigation span{color:#8a7258;padding-left:4px}
+body.x-site .tll-category-cover{min-height:clamp(380px,47vw,660px)}
+body.x-site .tll-category-cover h1{font-size:clamp(54px,7vw,120px);line-height:.95;overflow-wrap:anywhere}
+body.x-site .x-category-feature-img.tll-portfolio-frame{aspect-ratio:4/3;height:auto;min-height:0}
+body.x-site .tll-portfolio-frame{position:relative;overflow:hidden;background:#ded5c6}
+body.x-site .tll-portfolio-frame img[data-portfolio-image]{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;transition:opacity .4s ease!important}
+.tll-portfolio-unavailable,.tll-frame-status{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:20px;color:#6c5c46;font:600 11px/1.45 var(--x-body,Arial);letter-spacing:.08em;text-transform:uppercase;pointer-events:none}
+.tll-frame-status{z-index:1;opacity:0}
+body.x-site .tll-portfolio-frame.is-loading .tll-frame-status{opacity:1;animation:tll-photo-pulse 1.5s ease-in-out infinite}
+body.x-site .tll-portfolio-frame.is-loading img[data-portfolio-image],body.x-site .tll-portfolio-frame.is-unavailable img[data-portfolio-image]{opacity:0}
+body.x-site .tll-portfolio-frame.is-unavailable .tll-frame-status{opacity:1}
+@keyframes tll-photo-pulse{0%,100%{opacity:.4}50%{opacity:1}}
+body.x-site .lightbox .tll-lightbox-state{position:absolute;top:50%;left:0;right:0;text-align:center;font-size:12px;letter-spacing:.08em;pointer-events:none}
+body.x-site .lightbox.is-loading .tll-lightbox-state{animation:tll-photo-pulse 1.5s ease-in-out infinite}
+body.x-site .lightbox.is-loading .lightbox-image,body.x-site .lightbox.is-unavailable .lightbox-image{opacity:0}
+body.x-site .tll-lightbox-original{position:absolute;bottom:65px;left:50%;translate:-50% 0;color:#fff;font-size:12px;text-decoration:underline;z-index:2}
+@media(max-width:1050px){body.x-site .x-mosaic.tll-portfolio-grid,body.x-site .tll-related-grid,body.x-site .x-gallery-rail.tll-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){body.x-site .tll-portfolio-lead{display:flex;flex-direction:column}body.x-site .tll-portfolio-lead .x-portfolio-cover{height:auto;aspect-ratio:4/3;width:100%}body.x-site .tll-portfolio-lead>div:first-child{padding:48px 6vw}body.x-site .tll-portfolio-case .x-case-cover{width:calc(100% - 38px)}}
+@media(max-width:540px){body.x-site .x-mosaic.tll-portfolio-grid,body.x-site .tll-related-grid,body.x-site .x-gallery-rail.tll-gallery-grid{grid-template-columns:minmax(0,1fr);gap:22px}body.x-site .tll-portfolio-grid .x-project-meta{min-height:0;padding-bottom:16px}body.x-site .tll-portfolio-case .x-case-cover{width:100%}body.x-site .tll-portfolio-case .x-case-cover .x-media{aspect-ratio:4/3!important}body.x-site .tll-case-navigation{gap:4px 16px}body.x-site .tll-case-navigation a{padding:12px 0}}
+@media(prefers-reduced-motion:reduce){body.x-site .tll-frame-status,body.x-site .tll-lightbox-state{animation:none!important}}
