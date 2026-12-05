@@ -3,7 +3,7 @@
     <div class="tll-gallery-drop" x-on:dragover.prevent x-on:drop.prevent="enqueue($event.dataTransfer.files)">
         <input x-ref="picker" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple hidden x-on:change="enqueue($event.target.files);$event.target.value=''">
         <button type="button" class="tll-primary" x-on:click="$refs.picker.click()" :disabled="!ready">Add photos</button>
-        <span>or drop photos here · JPG, PNG or WebP</span><small>Choose many photos at once. Each uploads separately and is resized for the website. Keep your original files.</small>
+        <span>or drop photos here · JPG, PNG or WebP</span><small>Select any number of photos. No CMS size or quantity cap; each photo uploads separately and large originals are optimized to fit hosting limits. Keep your original files.</small>
     </div>
     <div role="status" aria-live="polite" class="tll-gallery-status" x-text="status"></div>
     <div x-show="queue.length" class="tll-queue">

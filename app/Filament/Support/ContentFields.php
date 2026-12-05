@@ -23,12 +23,10 @@ final class ContentFields
             ->disabledOn('edit')->dehydrated(fn(string $operation):bool=>$operation==='create')
             ->helperText('Generated from the title when creating a record. Existing links are locked to protect SEO.');
     }
-    public const MAX_PHOTO_KB=30720;
-
     public static function imageUpload(string $name,string $directory,string $label='Upload photo'): FileUpload
     {
         return FileUpload::make($name)->label($label)->disk('public')->visibility('public')->directory($directory)
-            ->image()->acceptedFileTypes(['image/jpeg','image/png','image/webp'])->maxSize(self::MAX_PHOTO_KB)
+            ->image()->acceptedFileTypes(['image/jpeg','image/png','image/webp'])->maxSize(null)
             ->maxParallelUploads(1)->automaticallyResizeImagesMode('contain')
             ->automaticallyResizeImagesToWidth('2560')->automaticallyResizeImagesToHeight('2560');
     }
@@ -36,14 +34,14 @@ final class ContentFields
     public static function photo(string $name,string $directory,string $label='Upload photo'): FileUpload
     {
         return self::imageUpload($name,$directory,$label)->imageEditor()->imagePreviewHeight('180')
-            ->helperText('JPG, PNG or WebP, up to 30 MB each. Large images are resized for the website without cropping. Keep your original files.');
+            ->helperText('JPG, PNG or WebP. No CMS file-size cap. Hosting limits still apply; large images are resized for the website without cropping. Keep your original files.');
     }
     public static function editor(string $name,string $directory): MarkdownEditor
     {
         return MarkdownEditor::make($name)->toolbarButtons([
             ['bold','italic','link'],['heading'],['blockquote','bulletList','orderedList'],['table','attachFiles'],['undo','redo'],
         ])->fileAttachmentsDisk('public')->fileAttachmentsDirectory($directory)
-            ->fileAttachmentsAcceptedFileTypes(['image/jpeg','image/png','image/webp'])->fileAttachmentsMaxSize(self::MAX_PHOTO_KB)->columnSpanFull();
+            ->fileAttachmentsAcceptedFileTypes(['image/jpeg','image/png','image/webp'])->fileAttachmentsMaxSize(null)->columnSpanFull();
     }
     public static function publishing(): Section
     {

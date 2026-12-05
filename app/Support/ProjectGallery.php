@@ -49,13 +49,16 @@ final class ProjectGallery
         return ['items'=>$items,'cover'=>self::photo($p,['upload'=>$p->cover_upload,'url'=>$p->cover_image,'alt'=>$p->seo_image_alt],'cover',$v),
             'page'=>$page,'pages'=>$pages,'total'=>count($rows),'version'=>$v,'max_bytes'=>self::uploadLimit()];
     }
-    public static function uploadLimit(): int
+    /** No application byte cap: report only the effective web PHP request ceiling. Null means no reported ceiling. */
+    public static function uploadLimit(): ?int
     {
         $bytes=static function(string $v):int{
             $v=trim($v);return (int)((float)$v*match(strtolower(substr($v,-1))){'g'=>1073741824,'m'=>1048576,'k'=>1024,default=>1});
         };
+        if (!filter_var(ini_get('file_uploads'),FILTER_VALIDATE_BOOLEAN)) return 0;
         $upload=$bytes((string)ini_get('upload_max_filesize'));$post=$bytes((string)ini_get('post_max_size'));
-        return max(0,min(30*1024*1024,$upload>0?$upload:PHP_INT_MAX,$post>0?max(0,$post-65536):PHP_INT_MAX));
+        $limit=min($upload>0?$upload:PHP_INT_MAX,$post>0?max(0,$post-65536):PHP_INT_MAX);
+        return $limit===PHP_INT_MAX?null:$limit;
     }
     public static function saveRows(Project $p,array $rows): void
     {

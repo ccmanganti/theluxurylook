@@ -3,7 +3,7 @@ window.tllGallery=function(urls){return {
     items:[],cover:{},total:0,page:1,pages:1,version:'',maxBytes:0,ready:false,busy:false,uploading:false,queue:[],status:'Loading photo list…',showLinks:false,link:'',coverLink:'',
     apply(d){this.items=d.items;this.cover=d.cover;this.total=d.total;this.page=d.page;this.pages=d.pages;this.version=d.version;this.maxBytes=d.max_bytes;this.ready=true},
     error(code,d){
-        if(code===413)return 'Hosting request limit rejected this photo. Retry with a smaller image.';
+        if(code===413)return 'The host rejected the request size. The uploader will try a smaller web copy when possible.';
         if(code===419||code===401)return 'Session expired. Sign in again before retrying.';
         if(code===429)return 'Server is limiting requests. Retry this photo shortly.';
         if(code===403)return 'Your account or hosting security settings denied this request.';
@@ -33,12 +33,13 @@ window.tllGallery=function(urls){return {
     },
     clearDone(){this.queue=this.queue.filter(q=>q.state!=='done')},
     retry(q){q.state='waiting';q.message='Queued';this.run()},
-    async prepare(file){
+    async prepare(file,budget=this.maxBytes===null?Infinity:this.maxBytes){
         if(!/\.(jpe?g|png|webp)$/i.test(file.name))throw new Error('Use JPG, PNG or WebP.');
-        if(!this.maxBytes)throw new Error('Uploads are disabled by the current PHP limits.');
-        const target=Math.min(2*1024*1024,Math.floor(this.maxBytes*.90));
-        if(typeof createImageBitmap!=='function'){if(file.size<=this.maxBytes)return file;throw new Error('Use a smaller image or newer browser.')}
-        let image;try{image=await createImageBitmap(file,{imageOrientation:'from-image'})}catch{if(file.size<=this.maxBytes)return file;throw new Error('Could not resize this image. Export a smaller JPG.')}
+        if(budget<=0)throw new Error('Uploads are disabled by the current PHP limits.');
+        // This is a compression target, not a file-selection restriction.
+        const target=Math.min(2*1024*1024,Math.floor(budget*.90));
+        if(typeof createImageBitmap!=='function'){if(file.size<=budget)return file;throw new Error('Use a smaller image or newer browser.')}
+        let image;try{image=await createImageBitmap(file,{imageOrientation:'from-image'})}catch{if(file.size<=budget)return file;throw new Error('Could not resize this image. Export a smaller JPG.')}
         try{
             if(file.size<=target&&Math.max(image.width,image.height)<=2560)return file;
             let limit=2560;
@@ -51,23 +52,37 @@ window.tllGallery=function(urls){return {
                 if(blob&&blob.size<=target)return new File([blob],file.name.replace(/\.[^.]+$/,'')+'.'+(blob.type==='image/webp'?'webp':blob.type==='image/jpeg'?'jpg':'png'),{type:blob.type});
                 limit=Math.round(limit*.72);
             }
-            if(file.size<=this.maxBytes)return file;throw new Error('Too large for this host. Export a smaller JPG.');
+            if(file.size<=budget)return file;throw new Error('Too large for this host. Export a smaller JPG.');
         }finally{image.close()}
     },
     send(q,file){return new Promise((resolve,reject)=>{
         const xhr=new XMLHttpRequest();xhr.open('POST',urls.upload);xhr.timeout=180000;
         xhr.setRequestHeader('Accept','application/json');xhr.setRequestHeader('X-CSRF-TOKEN',urls.csrf);
         xhr.upload.onprogress=e=>{if(e.lengthComputable)q.message='Uploading '+Math.round(e.loaded/e.total*100)+'%'};
-        xhr.onload=()=>{let d=null;try{d=JSON.parse(xhr.responseText)}catch{}if(xhr.status>=200&&xhr.status<300&&d?.items)resolve(d);else reject(new Error(this.error(xhr.status,d)))};
+        xhr.onload=()=>{let d=null;try{d=JSON.parse(xhr.responseText)}catch{}if(xhr.status>=200&&xhr.status<300&&d?.items)resolve(d);else reject(Object.assign(new Error(this.error(xhr.status,d)),{status:xhr.status}))};
         xhr.onerror=()=>reject(new Error('Connection interrupted. Retry this photo.'));xhr.ontimeout=()=>reject(new Error('Upload timed out. Retry this photo.'));
         const form=new FormData();form.append('photo',file);form.append('upload_id',q.id);xhr.send(form);
     })},
+    async uploadPhoto(q){
+        let budget=this.maxBytes===null?Infinity:this.maxBytes;
+        for(let attempt=0;attempt<5;attempt++){
+            const file=await this.prepare(q.file,budget);
+            q.message=attempt?'Retrying with a smaller web copy…':'Uploading…';
+            try{return await this.send(q,file)}
+            catch(e){
+                if(e.status!==413||attempt===4||file.size<64*1024)throw e;
+                // Some proxy/request limits are lower than PHP reports. Reduce the
+                // transmitted copy rather than rejecting the original selection.
+                budget=Math.min(budget,Math.floor(file.size*.55));
+            }
+        }
+    },
     async run(){
         if(this.uploading)return;this.uploading=true;
         try{
             let q,lastSnapshot=null;while((q=this.queue.find(x=>x.state==='waiting'))){
                 q.state='active';q.message='Preparing image…';
-                try{const file=await this.prepare(q.file);q.message='Uploading…';lastSnapshot=await this.send(q,file);q.state='done';q.message='Saved'}
+                try{lastSnapshot=await this.uploadPhoto(q);q.state='done';q.message='Saved'}
                 catch(e){q.state='failed';q.message=e.message||'Upload failed';}
             }
             if(lastSnapshot)this.apply(lastSnapshot);

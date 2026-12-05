@@ -17,7 +17,7 @@ final class ProjectGalleryController
     public function upload(Request $r,Project $project)
     {
         $this->editor($r);
-        $d=$r->validate(['photo'=>['required','file','image','mimes:jpg,jpeg,png,webp','max:30720'],'upload_id'=>['required','uuid']]);
+        $d=$r->validate(['photo'=>['required','file','image','mimes:jpg,jpeg,png,webp'],'upload_id'=>['required','uuid']]);
         $path=null;
         try{
             $snapshot=DB::transaction(function()use($project,$d,&$path){

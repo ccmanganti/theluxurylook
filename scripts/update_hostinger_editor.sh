@@ -75,22 +75,20 @@ expected=$("$php_bin" -r 'require "vendor/autoload.php"; echo App\Support\Studio
 [[ -n "$expected" ]] || die "Missing release identifier."
 "$php_bin" artisan up
 phase=upload-options
-# Hostinger supports per-site PHP options via .htaccess. Preserve the existing
-# rewrite rules and any unrelated directives. Roll back this block if the host
-# rejects it; the CMS source update is independent of PHP request limits.
+# Stop overriding hPanel's actual PHP upload settings with the legacy 32 MB cap.
+# Only remove the deployment-managed block; leave custom/provider directives intact.
 cp -p "$web/.htaccess" "$backup/public-htaccess"
 "$php_bin" -r '
 $file=$argv[1];$old=file_get_contents($file);
-$old=preg_replace("~(?:\\r?\\n)?# BEGIN TLL EDITOR UPLOADS.*?# END TLL EDITOR UPLOADS(?:\\r?\\n)?~s","",$old);
-$limits="\n# BEGIN TLL EDITOR UPLOADS\nphp_value upload_max_filesize 32M\nphp_value post_max_size 64M\nphp_value max_file_uploads 100\nphp_value max_input_time 180\nphp_value max_execution_time 180\n# END TLL EDITOR UPLOADS\n";
-if(file_put_contents($file,rtrim($old)."\n".$limits)===false) exit(1);
+$new=preg_replace("~(?:\\r?\\n)?# BEGIN TLL EDITOR UPLOADS.*?# END TLL EDITOR UPLOADS(?:\\r?\\n)?~s","",$old);
+if($new===null || file_put_contents($file,rtrim($new)."\n")===false)exit(1);
 ' "$web/.htaccess"
 chmod 644 "$web/.htaccess"
 if ! curl --fail --silent --show-error --retry 2 "https://$domain/up" -o /dev/null; then
     cp -p "$backup/public-htaccess" "$web/.htaccess"
-    echo 'Host rejected per-site PHP directives; restored .htaccess. Set PHP options in hPanel instead.' >&2
+    die 'Could not remove the previous upload override safely. Restored .htaccess. Review PHP options in hPanel.'
 fi
-curl --fail --silent --show-error --retry 2 "https://$domain/up" -o /dev/null
+echo 'Removed deployment-managed upload caps. Actual hosting PHP limits apply.'
 phase=live-release-verification
 echo "Expected CMS release: $expected"
 for attempt in 1 2 3 4; do

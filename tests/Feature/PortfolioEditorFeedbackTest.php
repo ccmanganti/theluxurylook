@@ -55,6 +55,25 @@ class PortfolioEditorFeedbackTest extends TestCase
         $this->assertFalse(Project::withTrashed()->findOrFail($project->id)->trashed());
         $this->get($path)->assertOk();
     }
+    public function test_gallery_crosses_old_size_and_quantity_caps(): void
+    {
+        Storage::fake('public');
+        $project=Project::firstOrFail();
+        $rows=[];
+        for($i=0;$i<100;$i++)$rows[]=['url'=>"https://example.test/photo-$i.jpg",'alt'=>'','caption'=>''];
+        $project->update(['gallery'=>$rows,'gallery_uploads'=>[]]);
+        // The fake reports a size of 64 MiB. This proves application validation
+        // does not reject the file at 30 MiB; it is not a real 64 MiB HTTP transfer.
+        $this->postJson(route('cms.gallery.upload',$project),[
+            'photo'=>UploadedFile::fake()->image('large.jpg',1200,800)->size(65536),
+            'upload_id'=>(string)\Illuminate\Support\Str::uuid(),
+        ])->assertOk()->assertJsonPath('total',101)->assertJsonPath('pages',5);
+        $this->assertCount(101,$project->fresh()->gallery);
+        $this->assertSame(['required','file'],config('livewire.temporary_file_upload.rules'));
+        $this->assertNull(\App\Filament\Support\ContentFields::imageUpload('test','projects/gallery')->getMaxSize());
+        $this->assertNull(\App\Filament\Support\ContentFields::editor('test','blog/inline')->getFileAttachmentsMaxSize());
+    }
+
     public function test_independent_gallery_uploads_pagination_removal_and_retry(): void
     {
         Storage::fake('public');
