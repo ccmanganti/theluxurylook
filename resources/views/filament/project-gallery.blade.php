@@ -15,7 +15,7 @@
         <div class="tll-gallery-link"><input type="url" x-model="coverLink" placeholder="Cover photo URL" aria-label="Cover photo URL"><button type="button" class="tll-secondary" x-on:click="setCoverLink()" :disabled="busy||uploading||!coverLink">Set cover URL</button></div>
     </section>
     <div class="tll-gallery-head"><div><h3 x-text="total+' saved photos'">Saved photos</h3><p>24 photos per page. Local thumbnails load independently; linked originals are optional.</p></div><button type="button" class="tll-secondary" x-on:click="showLinks=!showLinks" x-text="showLinks?'Hide linked previews':'Show linked previews'"></button></div>
-    <div class="tll-photo-grid"><template x-for="item in items" :key="version+':'+item.id">
+    <div class="tll-photo-grid"><template x-for="item in items" :key="item.id+':'+(item.thumb||item.url||'')">
         <article class="tll-photo-card">
             <div class="tll-photo-preview"><span x-text="item.available?(item.local?'Photo':'Linked photo'):'Image unavailable'"></span><template x-if="item.thumb||(showLinks&&!item.local&&item.url)"><img :src="item.thumb||item.url" loading="lazy" decoding="async" :alt="item.alt||'Project photo'" x-on:error="$el.hidden=true"></template></div>
             <div class="tll-photo-meta"><strong x-text="'Photo '+(Number(item.id)+1)"></strong><a x-show="item.url" :href="item.url||'#'" target="_blank" rel="noopener">Original</a></div>

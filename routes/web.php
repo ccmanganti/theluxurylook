@@ -7,7 +7,7 @@ Route::prefix('/admin/project-media/{project}')->group(function(){
     Route::get('/',[\App\Http\Controllers\ProjectGalleryController::class,'index'])->name('cms.gallery.index');
     Route::post('/upload',[\App\Http\Controllers\ProjectGalleryController::class,'upload'])->name('cms.gallery.upload');
     Route::post('/change',[\App\Http\Controllers\ProjectGalleryController::class,'change'])->name('cms.gallery.change');
-    Route::get('/thumb/{photo}',[\App\Http\Controllers\ProjectGalleryController::class,'thumb'])->where('photo','cover|[0-9]+')->name('cms.gallery.thumb');
+    Route::get('/thumb/{photo}',[\App\Http\Controllers\ProjectGalleryController::class,'thumb'])->where('photo','[a-f0-9]{64}')->name('cms.gallery.thumb');
 });
 // Private, noindex previews of saved CMS content, including drafts.
 Route::get('/admin/content-preview/projects/{project}',[SiteController::class,'previewProject'])->name('cms.preview.project');

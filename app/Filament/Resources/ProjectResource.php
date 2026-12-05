@@ -28,7 +28,7 @@ class ProjectResource extends Resource
     public static function table(Table $table): Table
     {
         return $table->columns([
-            ImageColumn::make('hero_url')->label('Cover')->square()->imageSize(48),
+            ImageColumn::make('admin_cover')->state(fn(Project $record)=>\App\Support\ProjectGallery::adminCover($record))->label('Cover')->square()->imageSize(48)->toggleable(isToggledHiddenByDefault:true),
             TextColumn::make('title')->label('Project')->searchable(['title','preview_title','slug','location'])->sortable()->description(fn(Project $record):?string=>collect([$record->category?->title,$record->location])->filter()->implode(' · ') ?: null)->wrap(),
             TextColumn::make('category.title')->label('Category')->sortable()->toggleable(isToggledHiddenByDefault:true),
             TextColumn::make('approved_photo_count')->label('Photos')->state(fn(Project $record):int=>count($record->approved_gallery_items))->badge()->color(fn($state)=>$state>0?'success':'gray'),

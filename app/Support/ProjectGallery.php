@@ -28,9 +28,20 @@ final class ProjectGallery
         $url=PortfolioMedia::url($path,$row['url']??null);
         $file=self::file($path);
         return ['id'=>$id,'url'=>$url,'local'=>(bool)$path,'available'=>$path?(bool)$file:(bool)$url,
-            'thumb'=>$file?route('cms.gallery.thumb',['project'=>$p,'photo'=>$id,'v'=>$version],false):null,
+            'thumb'=>$file?self::thumbnailUrl($p,$path,$file):null,
             'alt'=>(string)($row['alt']??''),'caption'=>(string)($row['caption']??'')];
     }
+    public static function thumbnailUrl(Project $p,string $path,string $file): string
+    {
+        return route('cms.gallery.thumb',['project'=>$p,'photo'=>hash('sha256',$path),'v'=>filemtime($file).'-'.filesize($file)],false);
+    }
+
+    public static function adminCover(Project $p): ?string
+    {
+        $file=self::file($p->cover_upload);
+        return $file?self::thumbnailUrl($p,$p->cover_upload,$file):null;
+    }
+
     public static function snapshot(Project $p,int $page=1): array
     {
         $rows=self::rows($p);$v=self::version($p);$pages=max(1,(int)ceil(count($rows)/24));$page=max(1,min($pages,$page));

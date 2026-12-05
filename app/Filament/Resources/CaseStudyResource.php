@@ -19,7 +19,7 @@ class CaseStudyResource extends Resource
     public static function table(Table $table): Table
     {
         return $table->columns([
-            ImageColumn::make('hero_url')->label('Cover')->square()->imageSize(48),
+            ImageColumn::make('admin_cover')->state(fn(Project $record)=>\App\Support\ProjectGallery::adminCover($record))->label('Cover')->square()->imageSize(48)->toggleable(isToggledHiddenByDefault:true),
             TextColumn::make('title')->label('Project')->searchable(['title','slug','preview_title'])->sortable()->description(fn(Project $record)=>$record->category?->title)->wrap(),
             TextColumn::make('category.title')->label('Category')->toggleable(isToggledHiddenByDefault:true),
             TextColumn::make('case_study_type')->label('Study type')->placeholder('Not selected')->toggleable(isToggledHiddenByDefault:true),

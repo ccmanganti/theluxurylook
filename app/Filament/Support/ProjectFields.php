@@ -65,6 +65,7 @@ final class ProjectFields
                 Repeater::make('before_gallery')->label('Comparison pairs')->defaultItems(0)->schema([
                     ContentFields::photo('upload','projects/comparisons','Before photo')->requiredWithout('url'),
                     TextInput::make('url')->label('Or before photo URL')->url()->requiredWithout('upload'),
+                    \Filament\Forms\Components\Hidden::make('after_unassigned'),
                     ContentFields::photo('after_upload','projects/comparisons','After photo'),
                     TextInput::make('after_url')->label('Or after photo URL')->url()->helperText('Choose a matching after photo. Older imported pairs can use the corresponding approved gallery photo.'),
                     TextInput::make('alt')->label('Describe the room or view')->maxLength(250),

@@ -65,9 +65,11 @@ final class ProjectGalleryController
     public function thumb(Request $r,Project $project,string $photo)
     {
         $this->editor($r);
-        // Positional thumbnail URLs are tied to the exact gallery version.
-        abort_unless(hash_equals(ProjectGallery::version($project),(string)$r->query('v')),404);
-        $path=$photo==='cover'?$project->cover_upload:(ProjectGallery::rows($project)[(int)$photo]['upload']??null);
+        // Stable, project-scoped IDs keep thumbnail URLs unchanged during reordering/uploads.
+        $path=null;
+        foreach([$project->cover_upload,...array_column(ProjectGallery::rows($project),'upload')] as $candidate){
+            if(is_string($candidate)&&hash_equals(hash('sha256',$candidate),$photo)){$path=$candidate;break;}
+        }
         $file=ProjectGallery::file($path);abort_unless($file,404);
         $thumb=ProjectGallery::thumbnail($file);abort_unless($thumb,404);
         return response()->file($thumb,['Content-Type'=>'image/jpeg','Cache-Control'=>'private, max-age=3600','X-Content-Type-Options'=>'nosniff']);

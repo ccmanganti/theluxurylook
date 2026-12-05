@@ -38,12 +38,12 @@ fs.mkdirSync('studio-screenshots',{recursive:true});
     await noOverflow('Desktop gallery');await screenshot('03-gallery-desktop');
     await page.getByRole('button',{name:'Add photos',exact:true}).waitFor();
     await page.waitForFunction(()=>!document.querySelector('.tll-gallery-drop button').disabled);
-    const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jSioAAAAASUVORK5CYII=','base64');
-    const totalBefore=await page.locator('.tll-photo-grid .tll-photo-card').count();
+    const png=Buffer.from(await page.evaluate(()=>{const c=document.createElement('canvas');c.width=160;c.height=100;const x=c.getContext('2d');x.fillStyle='#c0aa85';x.fillRect(0,0,c.width,c.height);return c.toDataURL('image/png').split(',')[1]}),'base64');
+    // Fail all thumbnail requests before uploads to exercise independent controls.
+    await page.route('**/admin/project-media/*/thumb/**',r=>r.abort());
     await page.locator('.tll-gallery-drop input[type=file]').setInputFiles(Array.from({length:12},(_,i)=>({name:'photo-'+i+'.png',mimeType:'image/png',buffer:png})));
     await page.getByText('All selected photos saved.',{exact:true}).waitFor({timeout:90000});
     await page.getByText('12 of 12 uploaded',{exact:true}).waitFor();
-    await page.route('**/admin/project-media/*/thumb/**',r=>r.abort());
     page.on('dialog',dialog=>dialog.accept());
     await page.getByRole('button',{name:'Remove',exact:true}).first().click();
     await page.getByText('Changes saved.',{exact:true}).waitFor();
