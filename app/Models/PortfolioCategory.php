@@ -12,8 +12,9 @@ class PortfolioCategory extends Model
     public function getHeroUrlAttribute(): ?string
     {
         if ($this->hero_upload) return \Illuminate\Support\Facades\Storage::disk('public')->url($this->hero_upload);
+        if ($this->hero_image) return $this->hero_image;
         if (!config('site.launch_ready') && !$this->content_verified && $this->preview_hero_image) return $this->preview_hero_image;
-        return $this->hero_image;
+        return null;
     }
 
     public function projects(): \Illuminate\Database\Eloquent\Relations\HasMany

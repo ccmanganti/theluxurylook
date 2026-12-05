@@ -7,6 +7,8 @@ on:
       - 'scripts/publish_preview.py'
       - 'scripts/check_release.py'
       - 'scripts/mirror_journal_images.py'
+      - 'scripts/mirror_portfolio_images.py'
+      - 'scripts/check_portfolio_media.py'
       - 'scripts/check_journal_media.py'
       - 'app/Support/JournalMedia.php'
       - 'app/Models/Post.php'
@@ -55,6 +57,8 @@ jobs:
         run: |
           python3 -m pip install --disable-pip-version-check Pillow==11.3.0
           python3 scripts/mirror_journal_images.py
+          python3 scripts/mirror_portfolio_images.py
+          python3 scripts/check_portfolio_media.py
       - name: Generate client-facing website pages
         run: python3 scripts/build_experience_preview.py
       - name: Verify no internal development copy appears in public pages
@@ -89,7 +93,7 @@ jobs:
       - name: Publish website pages to root for branch-based GitHub Pages
         run: |
           python3 scripts/publish_preview.py
-          git add -f -- public/media/journal
+          git add -f -- public/media/journal public/media/portfolio
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python3 scripts/check_service_seo.py --published

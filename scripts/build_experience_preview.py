@@ -47,24 +47,28 @@ def A(p,label,cls='x-underlink'):
 def media(src,alt='',kind='landscape',priority=False):
     return (f'<div class="x-media x-media--{kind}"><img src="{E(src)}" alt="{E(alt)}" '
             f'width="1200" height="900" decoding="async" loading="{ "eager" if priority else "lazy" }"></div>')
+PORTFOLIO_MANIFEST=ROOT/'public/media/portfolio/manifest.json'
+PORTFOLIO_MEDIA=json.loads(PORTFOLIO_MANIFEST.read_text()) if PORTFOLIO_MANIFEST.is_file() else {}
 def portfolio_photo(src,alt='',eager=False,preferred=960,sizes='(max-width:700px) 100vw, (max-width:1050px) 50vw, 33vw',width=960,height=720):
     from urllib.parse import urlsplit,parse_qsl,urlunsplit,urlencode
     original=src or ''
     variants={}
-    manifest=ROOT/'public/media/portfolio/manifest.json'
-    if manifest.is_file():
-        row=json.loads(manifest.read_text()).get(original,{})
-        variants={int(w):BASE+v for w,v in row.get('variants',{}).items() if (ROOT/'public'/v).is_file()}
+    row=PORTFOLIO_MEDIA.get(original,{})
+    variants={int(w):BASE+v for w,v in row.get('variants',{}).items() if (ROOT/'public'/v).is_file()}
     if not variants and urlsplit(original).hostname=='images.unsplash.com':
         parts=urlsplit(original);params=dict(parse_qsl(parts.query))
         for k in ('h','crop','dpr'):params.pop(k,None)
         for w in (480,960,1600):variants[w]=urlunsplit(parts._replace(query=urlencode(dict(params,w=w,q=78,fit='max',auto='format'))))
     resolved=variants.get(preferred,next(iter(variants.values()),original))
-    source_set=', '.join(f'{v} {w}w' for w,v in sorted(variants.items()))
+    entries={}
+    for w,v in sorted(variants.items()):
+        actual=int(row.get('widths',{}).get(str(w),w))
+        entries.setdefault(actual,v)
+    source_set=', '.join(f'{v} {w}w' for w,v in sorted(entries.items()))
     responsive=f' srcset="{E(source_set)}" sizes="{E(sizes)}"' if source_set else ''
     priority=' fetchpriority="high"' if eager else ''
     return f'<img data-portfolio-image src="{E(resolved)}"{responsive} data-original-src="{E(original)}" alt="{E(alt)}" width="{width}" height="{height}" decoding="async" loading="{"eager" if eager else "lazy"}"{priority}>'
-def photourl(p):return p.get('preview_cover_image') or p.get('cover_image') or STOCK[0]
+def photourl(p):return p.get('cover_image') or p.get('preview_cover_image') or STOCK[0]
 def title(p):return p.get('preview_title') or p.get('title') or 'Portfolio Project'
 def pill(p,label,light=False):return f'<a class="x-pill{" x-pill--light" if light else ""}" href="{U(p)}">{E(label)} <span>↗</span></a>'
 def h2(s):return f'<h2>{s}</h2>'
@@ -277,7 +281,7 @@ def project(p):
     matches=[z for z in PROJECTS if z!=p and z.get('category_slug')==p.get('category_slug')][:3]
     story=(p.get('story') or 'A considered approach to proportion, materials and the way each space is lived in.').replace('\n','<br>')
     return f'''<article class="x-case tll-portfolio-case"><header class="x-case-header x-wrap"><div>{eyebrow('PORTFOLIO / '+c.get('title','SELECTED WORK'))}<h1>{E(title(p))}</h1><div class="x-case-header-bottom"><span>{E(c.get('title','Selected work'))}</span><a href="#inside" class="x-underlink">Step inside ↓</a></div></div><div class="x-case-header-aside"><p>Designed to be explored.</p><span>PROJECT STUDY / THE LUXURY LOOK</span></div></header><section class="x-case-cover"><div class="x-media x-media--cinema tll-portfolio-frame" data-portfolio-frame>{portfolio_photo(photourl(p),title(p),True,1600,"100vw",1600,900)}<span class="x-case-figcaption">{E(title(p))}<b>01 / PROJECT VIEW</b></span></div></section><nav class="tll-case-navigation x-wrap" aria-label="Explore this project"><a href="#inside">Project notes</a><a href="#photos">Gallery <span>{len(gal)}</span></a><a href="#approach">Design approach</a><a href="{U("portfolio")}">All projects</a></nav><section class="x-case-intro x-wrap x-section" id="inside"><aside>{eyebrow('PROJECT NOTES')}<dl><div><dt>Project</dt><dd>{E(title(p))}</dd></div><div><dt>Discipline</dt><dd>{E(c.get('title'))}</dd></div></dl>{A('contact','Discuss a similar project')}</aside><div>{eyebrow('01 / BEHIND THE SPACE')}{h2('A room can change<br><em>everything.</em>')}<p class="x-lead">{E(p.get('summary'))}</p><div class="x-prose"><p>{E(story)}</p></div><p class="x-image-note">Imagery offers design inspiration.</p></div></section>
-<section class="x-case-gallery x-wrap x-section" id="photos"><div class="x-heading"><div>{eyebrow('02 / VISUAL STORY')}{h2('Consider every<br><em>angle.</em>')}</div><span>08 VIEWS</span></div><div class="x-gallery-rail tll-gallery-grid">{figures}</div><p class="x-gallery-count">08 VIEWS / DESIGN INSPIRATION</p></section>
+<section class="x-case-gallery x-wrap x-section" id="photos"><div class="x-heading"><div>{eyebrow('02 / VISUAL STORY')}{h2('Consider every<br><em>angle.</em>')}</div><span>{len(gal):02d} VIEWS</span></div><div class="x-gallery-rail tll-gallery-grid">{figures}</div><p class="x-gallery-count">{len(gal):02d} VIEWS / DESIGN INSPIRATION</p></section>
 <section class="x-case-story x-section" id="approach"><div class="x-wrap">{eyebrow('03 / THE DESIGN APPROACH')}{h2('Beauty with<br><em>a purpose.</em>')}<div class="x-case-story-grid"><div><span>THE BRIEF</span><p>Design starts with understanding how a space needs to feel, function and welcome people.</p></div><div><span>THE APPROACH</span><p>Materials, planning and furnishings are chosen to support how the room will be experienced.</p></div><div><span>THE SCOPE</span><p>Thoughtful layout, furnishings and finishing details bring the whole space together.</p></div></div></div></section><section class="x-case-cta x-section"><div class="x-wrap">{eyebrow('A NEW PROJECT / A NEW POSSIBILITY')}{h2('What could your<br><em>space become?</em>')}{pill('contact','Let’s discuss your project',True)}</div></section></article><section class="x-related x-wrap x-section"><div class="x-heading"><div>{eyebrow('STAY A LITTLE LONGER')}{h2('Keep exploring.')}</div>{A('portfolio','View all projects')}</div><div class="x-related-grid tll-related-grid">{''.join(card(x,i) for i,x in enumerate(matches))}</div></section><div class="lightbox" role="dialog" aria-modal="true" aria-label="Project gallery" aria-hidden="true" hidden><button class="lightbox-close" aria-label="Close">×</button><button class="lightbox-prev" aria-label="Previous">←</button><span class="tll-lightbox-state" role="status"></span><img class="lightbox-image" alt=""><a class="tll-lightbox-original" target="_blank" rel="noopener">Open original</a><button class="lightbox-next" aria-label="Next">→</button><span class="lightbox-count"></span></div>'''
 
 def services():

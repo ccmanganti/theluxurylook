@@ -48,6 +48,24 @@ class PreviewPortfolioTest extends TestCase {
   $this->assertSame($category->hero_image,$category->fresh()->hero_url);
   $this->assertSame($service->cover_image,$service->fresh()->hero_url);
  }
+ public function test_portfolio_uses_uniform_layout_and_cms_cover_with_responsive_media():void {
+  \Illuminate\Support\Facades\Storage::fake('public');
+  $p=Project::where('slug','mockingbird-paradise-valley')->firstOrFail();
+  $photo=\Illuminate\Http\UploadedFile::fake()->image('cover.jpg',1200,800);
+  $path=\Illuminate\Support\Facades\Storage::disk('public')->putFile('projects/covers',$photo);
+  $p->update(['cover_upload'=>$path,'gallery'=>[['upload'=>$path,'alt'=>'Custom gallery photo']]]);
+  $this->get('/portfolio')->assertOk()->assertSee('tll-portfolio-grid')->assertSee('THE FEATURED PROJECT')->assertSee('data-portfolio-image',false);
+  $this->get('/portfolios/'.$p->slug)->assertOk()->assertSee('tll-gallery-grid')->assertSee('Custom gallery photo')->assertSee('srcset=',false)->assertSee('Open original');
+  $source=\App\Support\PortfolioImage::sources($p->fresh()->hero_url,480);
+  $this->assertStringContainsString('signature=',$source['src']);
+  $response=$this->get($source['src'])->assertOk()->assertHeader('Content-Type','image/webp');
+  $size=getimagesize($response->baseResponse->getFile()->getPathname());
+  $this->assertSame(480,$size[0]);$this->assertSame(320,$size[1]);
+  $this->get(preg_replace('/signature=[^&]+/','signature=invalid',$source['src']))->assertForbidden();
+  $this->assertTrue(\Illuminate\Support\Facades\Storage::disk('public')->exists($path));
+  $p->update(['cover_upload'=>null,'cover_image'=>'https://example.com/editor-selected.jpg','preview_cover_image'=>'https://example.com/old-review.jpg']);
+  $this->assertSame('https://example.com/editor-selected.jpg',$p->fresh()->hero_url);
+ }
  public function test_original_url_inventory_and_staging_indexing_guards():void {
   $this->get('/portfolio')->assertOk()->assertSee('noindex,nofollow,noarchive')->assertDontSee('PRIVATE DESIGN REVIEW');
  }

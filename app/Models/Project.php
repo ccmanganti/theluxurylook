@@ -41,8 +41,9 @@ class Project extends Model
     public function getHeroUrlAttribute(): ?string
     {
         if ($this->cover_upload) return \Illuminate\Support\Facades\Storage::disk('public')->url($this->cover_upload);
+        if ($this->cover_image) return $this->cover_image;
         if (!config('site.launch_ready') && !$this->content_verified && $this->preview_cover_image) return $this->preview_cover_image;
-        return $this->cover_image;
+        return null;
     }
 
     public function category(): \Illuminate\Database\Eloquent\Relations\BelongsTo

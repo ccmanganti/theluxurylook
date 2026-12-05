@@ -15,15 +15,29 @@ final class PortfolioImage
         return $root&&$file&&str_starts_with($file,$root.DIRECTORY_SEPARATOR)&&is_file($file)?$file:null;
     }
     public static function version(string $file): string {return filemtime($file).'-'.filesize($file);}
+    private static function dimensions(string $file): ?array
+    {
+        $size=@getimagesize($file);if(!$size||!$size[0]||!$size[1])return null;
+        $w=$size[0];$h=$size[1];
+        if($size[2]===IMAGETYPE_JPEG&&function_exists('exif_read_data')&&in_array((int)(@exif_read_data($file)['Orientation']??1),[5,6,7,8],true))[$w,$h]=[$h,$w];
+        return [$w,$h];
+    }
     public static function sources(?string $source,int $preferred=960): array
     {
         if(!$source)return ['src'=>null,'srcset'=>null,'original'=>null];
-        $variants=[];$base=rtrim(Storage::disk('public')->url(''),'/').'/';
+        $variants=[];$actual=[];$base=rtrim(Storage::disk('public')->url(''),'/').'/';
         if(str_starts_with($source,$base)){
             $key=substr($source,strlen($base));$file=self::path($key);
             if($file){
                 $token=rtrim(strtr(base64_encode($key),'+/','-_'),'=');
-                foreach(self::WIDTHS as $w)$variants[$w]=URL::signedRoute('portfolio.image',['key'=>$token,'width'=>$w,'v'=>self::version($file)],absolute:false);
+                $dimensions=self::dimensions($file);
+                if($dimensions){
+                    [$sw,$sh]=$dimensions;
+                    foreach(self::WIDTHS as $w){
+                        $variants[$w]=URL::signedRoute('portfolio.image',['key'=>$token,'width'=>$w,'v'=>self::version($file)],absolute:false);
+                        $actual[$w]=max(1,(int)round($sw*min(1,$w/$sw,3200/$sh)));
+                    }
+                }
             }
         }
         if(!$variants){
@@ -32,7 +46,7 @@ final class PortfolioImage
                 self::$manifest=is_file($file)?(json_decode(file_get_contents($file),true)?:[]):[];
             }
             foreach((self::$manifest[$source]['variants']??[]) as $w=>$relative){
-                if(in_array((int)$w,self::WIDTHS,true)&&is_string($relative)&&preg_match('~^media/portfolio/[a-f0-9-]+\.webp$~D',$relative)&&is_file(public_path($relative)))$variants[(int)$w]=asset($relative);
+                if(in_array((int)$w,self::WIDTHS,true)&&is_string($relative)&&preg_match('~^media/portfolio/[a-f0-9-]+\.webp$~D',$relative)&&is_file(public_path($relative))){$variants[(int)$w]=asset($relative);$actual[(int)$w]=(int)(self::$manifest[$source]['widths'][$w]??$w);}
             }
         }
         if(!$variants&&parse_url($source,PHP_URL_HOST)==='images.unsplash.com'&&parse_url($source,PHP_URL_SCHEME)==='https'){
@@ -43,7 +57,8 @@ final class PortfolioImage
             }
         }
         if(!$variants)return ['src'=>$source,'srcset'=>null,'original'=>$source];
-        ksort($variants);$entries=[];foreach($variants as $w=>$url)$entries[]=$url.' '.$w.'w';
+        ksort($variants);$entries=[];foreach($variants as $w=>$url){$aw=$actual[$w]??$w;$entries[$aw]??=$url.' '.$aw.'w';}
+        ksort($entries);
         return ['src'=>$variants[$preferred]??end($variants),'srcset'=>implode(', ',$entries),'original'=>$source];
     }
     public static function derivative(string $file,int $width): ?string
@@ -51,7 +66,7 @@ final class PortfolioImage
         if(!in_array($width,self::WIDTHS,true)||!extension_loaded('gd')||!function_exists('imagewebp'))return null;
         $dir=storage_path('app/private/portfolio-variants');
         if(!is_dir($dir)&&!@mkdir($dir,0700,true)&&!is_dir($dir))return null;
-        $target=$dir.'/'.hash('sha256',$file.'|'.self::version($file).'|'.$width.'|v1').'.webp';
+        $target=$dir.'/'.hash('sha256',$file.'|'.self::version($file).'|'.$width.'|v2').'.webp';
         if(is_file($target))return $target;
         $size=@getimagesize($file);
         if(!$size||$size[0]<1||$size[1]<1||$size[0]*$size[1]>25000000||filesize($file)>32*1024*1024)return null;
@@ -66,7 +81,7 @@ final class PortfolioImage
             $angle=match($orientation){3,4=>180,5,8=>90,6,7=>-90,default=>0};
             if($angle){$rotated=imagerotate($src,$angle,0);if($rotated){imagedestroy($src);$src=$rotated;}}
         }
-        $sw=imagesx($src);$sh=imagesy($src);$scale=min(1,$width/max($sw,$sh));$w=max(1,(int)round($sw*$scale));$h=max(1,(int)round($sh*$scale));
+        $sw=imagesx($src);$sh=imagesy($src);$scale=min(1,$width/$sw,3200/$sh);$w=max(1,(int)round($sw*$scale));$h=max(1,(int)round($sh*$scale));
         $dest=imagecreatetruecolor($w,$h);imagefill($dest,0,0,imagecolorallocate($dest,244,240,232));imagecopyresampled($dest,$src,0,0,0,0,$w,$h,$sw,$sh);
         $tmp=tempnam($dir,'variant-');if(!$tmp){imagedestroy($src);imagedestroy($dest);return null;}
         $ok=imagewebp($dest,$tmp,82);imagedestroy($src);imagedestroy($dest);

@@ -28,6 +28,8 @@ jobs:
           python3 scripts/check_release.py
           python3 scripts/check_journal_media.py
           node --check public/assets/interface.js
+          node --check public/assets/portfolio-edition.js
+          python3 scripts/check_motion_policy.py
           node --check scripts/test_interface_browser.cjs
           bash -n scripts/update_hostinger_editor.sh
       - name: Prepare app

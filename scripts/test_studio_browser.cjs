@@ -17,9 +17,9 @@ fs.mkdirSync('studio-screenshots',{recursive:true});
   };
   try{
     const login=await page.goto(base+'/admin/login',{waitUntil:'networkidle'});
-    assert.equal(login.headers()['x-tll-cms-release'],'studio-gallery-20261205-r2');
+    assert.equal(login.headers()['x-tll-cms-release'],'studio-portfolio-20261205-r1');
     assert.match(login.headers()['cache-control'],/no-store/);
-    assert.equal(await page.locator('meta[name="tll-cms-release"]').getAttribute('content'),'studio-gallery-20261205-r2');
+    assert.equal(await page.locator('meta[name="tll-cms-release"]').getAttribute('content'),'studio-portfolio-20261205-r1');
     assert.equal(await page.locator('#tll-studio-compact-style').count(),1);
     await page.locator('input[type=email]').fill('browser-editor@example.test');
     await page.locator('input[type=password]').fill('ci-only-studio-password');

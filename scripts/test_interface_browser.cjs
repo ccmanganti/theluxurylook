@@ -49,6 +49,17 @@ const server=http.createServer((req,res)=>{
     if(width<=390)assert.equal(await visible('.x-mobile-inquiry'),true);
   }
   await page.setViewportSize({width:390,height:844});await go('portfolio/');
+  const uniform=async selector=>{
+    const bounds=await page.locator(selector).evaluateAll(nodes=>nodes.filter(n=>n.getBoundingClientRect().width>0).slice(0,12).map(n=>{const r=n.getBoundingClientRect();return {w:r.width,h:r.height}}));
+    assert(bounds.length>1,'expected multiple photo frames');
+    for(const r of bounds)assert(Math.abs(r.w/r.h-4/3)<.025,'nonuniform photo aspect: '+JSON.stringify(r));
+    assert(Math.max(...bounds.map(r=>r.h))-Math.min(...bounds.map(r=>r.h))<2,'unequal heights');
+  };
+  await uniform('.tll-portfolio-grid .x-project-media');
+  await page.setViewportSize({width:1440,height:900});
+  await uniform('.tll-portfolio-grid .x-project-media');
+  assert.equal(await page.locator('.tll-portfolio-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),3);
+  await page.setViewportSize({width:390,height:844});
   const input=page.locator('[data-portfolio-search]');
   const status=page.locator('.tll-filter-status [role=status]');
   assert.equal(await status.textContent(),'54 projects found');
@@ -89,6 +100,23 @@ const server=http.createServer((req,res)=>{
   await faq.locator('summary').click();assert.equal(await faq.getAttribute('open'),null);
   assert.equal(await page.locator('main .x-pill').first().locator('.tll-icon').getAttribute('data-icon'),'chat-dots');
   await go('portfolios/petersen-residence/');
+  await uniform('.tll-gallery-grid>.x-gallery-photo');
+  await page.setViewportSize({width:1440,height:900});
+  await uniform('.tll-gallery-grid>.x-gallery-photo');
+  assert.equal(await page.locator('.tll-gallery-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),3);
+  // A delayed local response keeps the placeholder visible without moving the tile.
+  const frame=page.locator('.tll-gallery-grid [data-portfolio-frame]').first();
+  const img=frame.locator('img');
+  const before=await frame.boundingBox();
+  await page.route('**/media/portfolio-loading-test.webp',async route=>{await new Promise(r=>setTimeout(r,800));await route.fulfill({path:path.join(root,'media/atelier-motion-poster.jpg'),contentType:'image/jpeg'})});
+  // Revisit with a delayed original photo by replacing the response during navigation.
+  await page.evaluate(()=>{
+    const image=document.querySelector('.tll-gallery-grid img[data-portfolio-image]');
+    image.removeAttribute('srcset');image.removeAttribute('sizes');image.src='/theluxurylook/media/portfolio-loading-test.webp';
+  });
+  await img.evaluate(el=>el.decode());
+  const after=await frame.boundingBox();assert(Math.abs(before.height-after.height)<1,'image load changed tile geometry');
+  await page.setViewportSize({width:390,height:844});
   await page.locator('[data-gallery-image]').first().click();
   assert.equal(await visible('.lightbox'),true);
   assert.match(await page.locator('.lightbox-count').textContent(),/^1\s*\//);
