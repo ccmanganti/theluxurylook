@@ -27,7 +27,7 @@
     const buttons=[...document.querySelectorAll('[data-gallery-image]')];
     const image=box.querySelector('.lightbox-image'),count=box.querySelector('.lightbox-count');
     let current=0,returnFocus=null;
-    const show=index=>{if(!buttons.length)return;current=(index+buttons.length)%buttons.length;image.src=buttons[current].dataset.galleryImage;image.alt=buttons[current].dataset.galleryAlt||'Project gallery photograph';if(count)count.textContent=`${current+1} / ${buttons.length}`};
+    const show=index=>{if(!buttons.length)return;current=(index+buttons.length)%buttons.length;const original=buttons[current].dataset.galleryImage;const photo=buttons[current].querySelector('img');image.alt=buttons[current].dataset.galleryAlt||'Project gallery photograph';const source=photo?.getAttribute('srcset')?.split(',').at(-1)?.trim().split(/\s+/)[0]||original;image.src=source;const link=box.querySelector('.tll-lightbox-original');if(link)link.href=original;if(count)count.textContent=`${current+1} / ${buttons.length}`};
     const close=()=>{box.hidden=true;box.setAttribute('aria-hidden','true');document.body.style.overflow='';if(returnFocus)returnFocus.focus()};
     buttons.forEach((button,i)=>button.addEventListener('click',()=>{returnFocus=button;show(i);box.hidden=false;box.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';box.querySelector('.lightbox-close')?.focus()}));
     box.querySelector('.lightbox-close')?.addEventListener('click',close);

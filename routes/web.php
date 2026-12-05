@@ -29,6 +29,8 @@ Route::get('/education',[SiteController::class,'education'])->name('education');
 Route::get('/education/{slug}',fn(string $slug)=>app(SiteController::class)->offering('education',$slug))->where('slug','[a-z0-9-]+')->name('education.show');
 Route::get('/services',[SiteController::class,'services'])->name('services');
 Route::get('/services/{slug}',[SiteController::class,'service'])->where('slug','[a-z0-9-]+')->name('service.show');
+Route::get('/media/portfolio-image/{key}/{width}',\App\Http\Controllers\PortfolioImageController::class)
+    ->where(['key'=>'[A-Za-z0-9_-]+','width'=>'480|960|1600'])->name('portfolio.image');
 Route::get('/portfolio',[SiteController::class,'portfolioIndex'])->name('portfolio.index');
 Route::get('/portfolio/{slug}',[SiteController::class,'category'])->where('slug','[a-z0-9-]+')->name('category.show');
 Route::get('/portfolios/{slug}',[SiteController::class,'project'])->where('slug','[a-z0-9-]+')->name('project.show');

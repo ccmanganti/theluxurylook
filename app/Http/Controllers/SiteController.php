@@ -47,7 +47,7 @@ class SiteController extends Controller
     {
         return $this->view('site.portfolio-index', [
             'projects' => Project::visibleOnSite()->with('category')->orderBy('sort_order')->get(),
-            'categories' => PortfolioCategory::visibleOnSite()->withCount('projects')->orderBy('sort_order')->get(),
+            'categories' => PortfolioCategory::visibleOnSite()->withCount(['projects'=>fn($q)=>$q->visibleOnSite()])->orderBy('sort_order')->get(),
         ], [
             'title' => 'Projects | The Luxury Look',
             'description' => 'Browse luxury interior design, home staging, hospitality and select commercial work.',
@@ -211,7 +211,7 @@ class SiteController extends Controller
     {
         $related = Project::visibleOnSite()->where('id','!=',$project->id)
             ->when($project->portfolio_category_id,fn($q)=>$q->where('portfolio_category_id',$project->portfolio_category_id))
-            ->orderBy('sort_order')->take(3)->get();
+            ->with('category')->orderBy('sort_order')->take(3)->get();
         return $this->view('site.project',compact('project','related'),[
             'title'=>$project->meta_title ?: $project->title.' | The Luxury Look',
             'description'=>$project->meta_description ?: $project->summary,
